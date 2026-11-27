@@ -4,6 +4,7 @@ import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.ivy.commands.Commands.*;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
@@ -25,7 +26,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 
 
-@Autonomous (name="SecondTestAuto")
+@Autonomous (name="SecondTestAuto, shoot hive to park")
 public class SecondTestAuto extends OpMode {
     private Follower follower;
     private Flywheel flywheel;
@@ -39,7 +40,8 @@ public class SecondTestAuto extends OpMode {
     private static final double NEAR_RPM = 1200;
     private static final double FAR_RPM  = 1800;
 
-    private static final double LAUNCH_POWER = 0.5;
+    private static final double LAUNCH_POWER = 0.85;
+    private static final double HOMING_POWER = 0.3;
 
 
 
@@ -52,20 +54,27 @@ public class SecondTestAuto extends OpMode {
     public final Pose loading_zone = p.of(9, 104, 90);
     public final Pose garden = p.of(14,9, 180);
 
-    public final Pose shootToGardenControl = p.of(36,20,180);
-    public final Pose park = p.of(20,90,90);
+    public final Pose shootToGardenControl = p.of(36,12,180);
+    public final Pose gardentoParkControl = p.of(30,48,135);
+    public final Pose park = p.of(19,80,90);
 
     private Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone).linear(shoot_right, loading_zone);
-    private Path gardenToPark = curve(garden, park).linear(garden, park);
+    private Path gardenToPark = curve(garden, gardentoParkControl, park).linear(garden, park);
     private Path rightToGarden = curve(shoot_right, shootToGardenControl, garden).linear(shoot_right, garden);
     private Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
     private Path leftToGarden = line(shoot_left, garden);
     private Path gardenToLeft = line(garden, shoot_left);
 
+    private Path jiggleForward = line(shoot_right,shootToGardenControl).linear(shoot_right,shootToGardenControl);
+    private Path jiggleBack = line(shootToGardenControl,shoot_right).linear(shootToGardenControl,shoot_right);
+
     private Command autoRoutine() {
         return sequential(
                 // insert launch here
                 shooter_launch,
+                waitMs(5000),
+                follow(follower, jiggleForward),
+                follow(follower, jiggleBack),
                 follow(follower, rightToGarden),
                 shooter_position(0),
                 // insert pollen intake here
@@ -80,22 +89,25 @@ public class SecondTestAuto extends OpMode {
                 flywheelMotorOne.setPower(LAUNCH_POWER);
                 flywheelMotorTwo.setPower(LAUNCH_POWER);
             })
-            .setDone(() -> flywheelMotorOne.getCurrentPosition()  > 1000)
+            .setDone(() -> (flywheelMotorOne.getCurrentPosition()  > 500) ||
+                    (flywheelMotorOne.getCurrentPosition() < -500))
             .setEnd(endCondition -> {
                 flywheelMotorOne.setPower(0);
                 flywheelMotorTwo.setPower(0);
             })
             .requiring(flywheelMotorOne);
 
-    public Command shooter_position(double target) {
+    public Command shooter_position(int target) {
         return Command.build()
                 .setStart(() -> {
-                    flywheelMotorOne.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                    flywheelMotorTwo.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                    flywheelMotorOne.setPower(LAUNCH_POWER);
-                    flywheelMotorTwo.setPower(LAUNCH_POWER);
+                    flywheelMotorOne.setTargetPosition(target);
+                    flywheelMotorTwo.setTargetPosition(target);
+                    flywheelMotorOne.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                    flywheelMotorTwo.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                    flywheelMotorOne.setPower(HOMING_POWER);
+                    flywheelMotorTwo.setPower(HOMING_POWER);
                 })
-                .setDone(() -> ((flywheelMotorOne.getCurrentPosition() > target - 100) && (flywheelMotorOne.getCurrentPosition() < target + 100)))
+                .setDone(() -> ((flywheelMotorOne.getCurrentPosition() > target - 10) && (flywheelMotorOne.getCurrentPosition() < target + 10)))
                 .setEnd(endCondition -> {
                    flywheelMotorOne.setPower(0);
                    flywheelMotorTwo.setPower(0);
