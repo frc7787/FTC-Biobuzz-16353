@@ -24,6 +24,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import static org.firstinspires.ftc.teamcode.opmodes.auto.AutoConstants.*;
 
 
 @Autonomous (name="SecondTestAuto, shoot hive to park")
@@ -40,7 +41,7 @@ public class SecondTestAuto extends OpMode {
     private static final double NEAR_RPM = 1200;
     private static final double FAR_RPM  = 1800;
 
-    private static final double LAUNCH_POWER = 0.85;
+    private static final double LAUNCH_POWER = 1.0;
     private static final double HOMING_POWER = 0.3;
 
 
@@ -49,18 +50,33 @@ public class SecondTestAuto extends OpMode {
     /*
 
      */
-    public final Pose shoot_right = p.of(56, 9, 180); //also start
-    public final Pose shoot_left = p.of(9,132, 270);
-    public final Pose loading_zone = p.of(9, 104, 90);
-    public final Pose garden = p.of(14,9, 180);
-
-    public final Pose shootToGardenControl = p.of(36,12,180);
+    // SHOOT RIGHT
+    // public final Pose shoot_right = p.of(60, 9, 180); //also start change x from 56 to 60
+    public final Pose shootToGardenControl = p.of(36,18,180);
+    public static Path fake = curve(shoot_right);
+    public final Pose garden = p.of(16,9, 180);
     public final Pose gardentoParkControl = p.of(30,48,135);
-    public final Pose park = p.of(19,80,90);
+    public final Pose parkBottom = p.of(19,90,90);
+    private Path rightToGarden = curve(shoot_right, shootToGardenControl, garden).linear(shoot_right, garden);
+    private Path gardenToPark = curve(garden, gardentoParkControl, parkBottom).linear(garden, parkBottom);
+
+    // SHOOT RIGHT WAIT
+    public final Pose shootRightWait1 = p.of(36,9,180);
+    public final Pose shootRightWait2 = p.of(56,36,180);
+    private Path rightWait1ToWait2 = curve(shootRightWait1, shootToGardenControl, shootRightWait2).linear(shootRightWait1,shootRightWait2);
+    private Path rightWait2ToShoot = line(shootRightWait2, shoot_right).linear(shootRightWait2,shoot_right);
+
+    // SHOOT LEFT&TOP
+    public final Pose shoot_left = p.of(9,132, 180);
+    public final Pose loading_zone = p.of(9, 104, 90);
+    public final Pose shootToLoadingControl = p.of(48,120,225);
+    public final Pose parkTop = p.of(19,104,270);
+    private Path leftToLoading = curve(shoot_left, shootToLoadingControl, loading_zone).linear(shoot_left,loading_zone);
+    private Path leftToPark = curve(shoot_left, shootToLoadingControl, parkTop).linear(shoot_left,parkTop);
 
     private Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone).linear(shoot_right, loading_zone);
-    private Path gardenToPark = curve(garden, gardentoParkControl, park).linear(garden, park);
-    private Path rightToGarden = curve(shoot_right, shootToGardenControl, garden).linear(shoot_right, garden);
+
+
     private Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
     private Path leftToGarden = line(shoot_left, garden);
     private Path gardenToLeft = line(garden, shoot_left);
