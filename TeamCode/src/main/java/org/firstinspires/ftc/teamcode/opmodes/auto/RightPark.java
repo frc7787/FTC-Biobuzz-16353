@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 public class RightPark extends OpMode {
     private Follower follower;
     private Flywheel flywheel;
-    private final PoseFactory p = PoseFactory.degrees();
+    private final PoseFactory p = PoseFactory.radians();
 
     ///left and right are relative to the driver
     enum Park {
@@ -35,11 +35,12 @@ public class RightPark extends OpMode {
     private Park park = Park.BOTTOM;
     public boolean partner = false;
     public double delay = 0.0;
+    public double delay2 = 0.0;
     public final Pose start_right = p.of(56, 9, 0);
     public final Pose start_partner = p.of(32, 9, 0);
-    public final Pose shoot_right = p.of(58, 12, 0); //also start
+    public final Pose shoot_right = p.of(58, 14, 0); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI);
-    public final Pose loading_zone_close = p.of(9, 91, Math.PI/2); //centeredish is 9,104
+    public final Pose loading_zone_close = p.of(10, 91, Math.PI/2); //centeredish is 9,104
     public final Pose loading_zone_far = p.of(9, 123, Math.PI/2);
     public final Pose garden = p.of(9,9, Math.PI);
     public Pose under_hive = p.of(59, 64, 0);
@@ -77,8 +78,7 @@ public class RightPark extends OpMode {
             return sequential(
                     follow(follower, startToHive),
                     waitMs(delay),
-                    follow(follower, hiveToShoot),
-                    waitMs(200));
+                    follow(follower, hiveToShoot));
         } else {
             return follow(follower, startToShootBasic);
         }
@@ -86,11 +86,11 @@ public class RightPark extends OpMode {
 
     private Command autoRoutine() {
         return sequential(
+                waitMs(delay2),
                 goShoot(),
                 waitMs(250),
                 flywheel.shootThree(2400.0),
                 waitMs(200),
-                waitMs(5000),
                 goPark()
         ).with(flywheel.periodic());
     }
@@ -123,12 +123,18 @@ public class RightPark extends OpMode {
         telemetry.addData("(dpadR) Partner start position", partner);
 
         if (gamepad1.leftBumperWasPressed()) {
-            delay+= 250;
+            delay += 250;
         } else if (gamepad1.rightBumperWasPressed()) {
             delay -= 250;
         }
-        telemetry.addData("Delay before shooting", delay/1000+"s");
+        telemetry.addData("(bumpers) Delay before moving to shoot position in partner mode", delay/1000+"s");
 
+        if (gamepad1.xWasPressed()) {
+            delay2 += 250;
+        } else if (gamepad1.yWasPressed()) {
+            delay2 -=250;
+        }
+        telemetry.addData("(x/y) Delay before moving at all", delay2/1000+"s");
         telemetry.update();
     }
 
