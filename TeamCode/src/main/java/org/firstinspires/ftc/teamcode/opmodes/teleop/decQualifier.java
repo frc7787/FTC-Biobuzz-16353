@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -21,8 +22,10 @@ public class decQualifier extends OpMode {
             intakeMotor;
 
     private Follower follower;
+    //RGB light
     private Servo indicator;
-
+    //beam break sensor for homing
+    private DigitalChannel beamBreak;
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
@@ -41,6 +44,12 @@ public class decQualifier extends OpMode {
 
         //indicator light initialization
         indicator = hardwareMap.get(Servo.class, "indicator");
+
+        //beam break sensor initalization
+        beamBreak = hardwareMap.get(DigitalChannel.class,"beamBreak");
+        //setting the mode to input so it reads instead of outputing
+        beamBreak.setMode(DigitalChannel.Mode.INPUT);
+
     }
 
     //Home position for flipper
