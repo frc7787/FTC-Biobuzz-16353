@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
-
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -96,7 +95,6 @@ public class decQualifier extends OpMode {
 
     //switch state for shooting and controlling position of flipper
     enum Poll_shooting {
-        MANUAL,
         MOVE_HOME,
         CHECK_HOME,
         IDLE,
@@ -142,11 +140,6 @@ public class decQualifier extends OpMode {
             flywheelMotorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             flywheelMotorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         }
-
-
-
-
-
 
     }
 }
