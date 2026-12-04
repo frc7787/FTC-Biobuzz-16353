@@ -13,32 +13,112 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.drivetrain.DrivePowers;
+import static com.pedropathing.api.Paths.line;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 
 @TeleOp
 public class newRobot extends OpMode {
     //direction's are based of off the assumption that the intake is the front of the robot
     //CH = control hub, and EH = expansion hub
-    private DcMotorEx SHOOTERleftMotorEH, SHOOTERrightMotorEH,
-    intakeMotorEH,FLIPPEREH;
+    // shooter motor names are different in code than the are in config
+    //continue from prevouis line: SHOOTERleftMotorCH2 is called shooterLeft and SHOTERrightEH2 is called shooterRight
+    private DcMotorEx SHOOTERleftMotorCH2, SHOOTERrightMotorEH2,
+    //FLIPPERCH3 is called flipperMotor
+    //intakeMotorEH3 is called intakeMotor on config
+    intakeMotorEH3, FLIPPERCH3;
+    private Follower follower;
+    // Creates positions using degrees for heading
+    private final PoseFactory p = PoseFactory.degrees();
+
+    // Starting position for red
+    private final Pose startPose = p.of(0, 144, 0);
+
+    //destinations for red hives
+    private final Pose hivePosition1 = p.of(24, 24, 216.04);
+    private final Pose hivePosition2 = p.of(24, 120, 143.81);
+
+
     @Override
-    public void init() {
-    //Shooter motor's initialization
-        SHOOTERrightMotorEH = hardwareMap.get(DcMotorEx.class,"SHOOTERrightMOTOREH");
-        SHOOTERleftMotorEH = hardwareMap.get(DcMotorEx.class,"SHOOTERleftMOTOREH");
-        SHOOTERrightMotorEH.setDirection(DcMotorSimple.Direction.REVERSE);
-    //Flipper motor initialization
-        FLIPPEREH = hardwareMap.get(DcMotorEx.class,"FLIPPEREH");
-        FLIPPEREH.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        FLIPPEREH.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-    //Intake Motor intialization
-        intakeMotorEH = hardwareMap.get(DcMotorEx.class,"intakeMotorEH");
+    public void init()  {
+        //initalization for drive code
+        follower = Constants.create(hardwareMap);
+
+        //Shooter motor's initialization
+        SHOOTERrightMotorEH2 = hardwareMap.get(DcMotorEx.class, "shooterRight");
+        SHOOTERleftMotorCH2 = hardwareMap.get(DcMotorEx.class, "shooterLeft");
+        SHOOTERrightMotorEH2.setDirection(DcMotorSimple.Direction.REVERSE);
+        //Flipper motor initialization
+        FLIPPERCH3 = hardwareMap.get(DcMotorEx.class, "flipperMotor");
+        FLIPPERCH3.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //Intake Motor intialization
+        intakeMotorEH3 = hardwareMap.get(DcMotorEx.class, "intakeMotor");
+    }
+
+    private boolean CALIBRATIONAVAILABLE = true;
+
+    private void goToPosition(Pose destination) {
+
+        // Read current robot position
+        Pose currentPose = follower.pose();
+
+        // Create a path from current position
+        // to the selected destination
+        Path path = line(currentPose, destination).linear(currentPose, destination);
+
+        // Start following path
+        follower.follow(path);
     }
 
     @Override
     public void loop() {
+        if (gamepad1.options) {
+            follower.localizer.setHeading(0.0);
+        }
+        if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE && !follower.following()) {
+            follower.setPose(startPose);
+            CALIBRATIONAVAILABLE = false;
+        }
+        if (!CALIBRATIONAVAILABLE && !follower.following()) {
+            if (gamepad1.triangleWasPressed()) {
+                goToPosition(hivePosition1);
+            } else if (gamepad1.crossWasPressed()) {
+                goToPosition(hivePosition2);
+
+            }
+        }
+        if (follower.following()) {
+
+            // Pedro controls the robot
+            follower.update();
+
+        } else {
+
+            // Driver controls the robot
+            follower.manual(
+                    ManualDrive.fieldCentric(
+                            -gamepad1.left_stick_y,
+                            -gamepad1.left_stick_x,
+                            -gamepad1.right_stick_x,
+                            follower.pose().heading()
+                    )
+            );
+
+            follower.update();
 
 
+        }
+        telemetry.addData("Pose", follower.pose());
+        telemetry.addData("Heading", follower.pose().heading());
+        telemetry.addData("Heading", follower.pose().heading());
+        telemetry.addData("Following Path", follower.following());
+        telemetry.addData("Calibrated", !CALIBRATIONAVAILABLE);
+        telemetry.update();
     }
 }
