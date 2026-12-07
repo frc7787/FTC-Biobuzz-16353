@@ -62,6 +62,7 @@ public class newRobot extends OpMode {
     }
 
     private boolean CALIBRATIONAVAILABLE = true;
+    private double motorPower = 0.3;
 
     private void goToPosition(Pose destination) {
 
@@ -113,6 +114,16 @@ public class newRobot extends OpMode {
             follower.update();
 
 
+        }if(gamepad1.rightBumperWasPressed()){
+            SHOOTERleftMotorCH2.setPower(motorPower);
+            SHOOTERrightMotorEH2.setPower(motorPower);
+        }if(gamepad1.leftBumperWasPressed()){
+            SHOOTERleftMotorCH2.setPower(0);
+            SHOOTERrightMotorEH2.setPower(0);
+        }if(gamepad1.dpadUpWasPressed()){
+            motorPower += 0.05;
+        }if(gamepad1.dpadDownWasPressed()){
+            motorPower -= 0.05;
         }
         telemetry.addData("Pose", follower.pose());
         telemetry.addData("Heading", follower.pose().heading());
