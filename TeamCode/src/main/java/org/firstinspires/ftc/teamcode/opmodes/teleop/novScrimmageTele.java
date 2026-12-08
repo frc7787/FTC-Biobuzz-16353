@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -12,8 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-
-@TeleOp(name="novScrimmageTele", group = "$")
+@Disabled
 public class novScrimmageTele extends OpMode {
     private DcMotorEx flywheelMotorOne,
             flywheelMotorTwo,
@@ -39,7 +39,7 @@ public class novScrimmageTele extends OpMode {
 
 
     ElapsedTime timer = new ElapsedTime();
-    //POSITION FOR FLIPPER
+    //POSITION FOR FLIPPER FOR SHOOTING POLLEN
     private int POLL_HOME = 0;
     private int POLL_ONE = 70;
     private int POLL_TWO = 67;
@@ -165,7 +165,7 @@ public class novScrimmageTele extends OpMode {
                 flywheelMotorTwo.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 if(gamepad1.dpad_up){
                     flywheelMotorOne.setPower(0.03);
-                    flywheelMotorTwo.setPower(0.03);
+                    flywheelMotorTwo.setPower  (0.03);
                     indicator.setPosition(RED);
                 } else if (gamepad1.dpad_down) {
                     flywheelMotorTwo.setPower(-0.03);
