@@ -13,9 +13,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+
 public class AutoConstants {
 
-    private final PoseFactory p = PoseFactory.degrees();
-
-    public static Pose shoot_right = p.of(60, 9, 180); //also start change x from 56 to 60
 }

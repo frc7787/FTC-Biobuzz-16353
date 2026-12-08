@@ -24,7 +24,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
-import static org.firstinspires.ftc.teamcode.opmodes.auto.AutoConstants.*;
+
 
 
 @Autonomous (name="SecondTestAuto, shoot hive to park")
@@ -51,9 +51,8 @@ public class SecondTestAuto extends OpMode {
 
      */
     // SHOOT RIGHT
-    // public final Pose shoot_right = p.of(60, 9, 180); //also start change x from 56 to 60
+    public final Pose shoot_right = p.of(60, 9, 180); //also start change x from 56 to 60
     public final Pose shootToGardenControl = p.of(36,18,180);
-    public static Path fake = curve(shoot_right);
     public final Pose garden = p.of(16,9, 180);
     public final Pose gardentoParkControl = p.of(30,48,135);
     public final Pose parkBottom = p.of(19,90,90);
