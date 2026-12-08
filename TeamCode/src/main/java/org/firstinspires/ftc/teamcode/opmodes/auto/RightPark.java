@@ -40,8 +40,8 @@ public class RightPark extends OpMode {
     public final Pose start_partner = p.of(32, 9, 0);
     public final Pose shoot_right = p.of(58, 14, 0); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI);
-    public final Pose loading_zone_close = p.of(10, 91, Math.PI/2); //centeredish is 9,104
-    public final Pose loading_zone_far = p.of(9, 123, Math.PI/2);
+    public final Pose loading_zone_right = p.of(10, 91, Math.PI/2); //centeredish is 9,104
+    public final Pose loading_zone_left = p.of(9, 123, Math.PI/2);
     public final Pose garden = p.of(9,9, Math.PI);
     public Pose under_hive = p.of(59, 64, 0);
 
@@ -51,8 +51,8 @@ public class RightPark extends OpMode {
     private final Path startToHive = curve(start_partner, new Pose(24, 58), new Pose(66, 13), under_hive).linear(shoot_right.heading(), under_hive.heading());
     private final Path hiveToShoot = line(under_hive, shoot_right).linear(under_hive, shoot_right);
     private final Path startToShootBasic = line(start_position, shoot_right).linear(start_position, shoot_right);
-    private final Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone_close).linear(shoot_right.heading(), loading_zone_close.heading());
-    private final Path rightToFarLoad = curve(shoot_right, new Pose(58, 115), new Pose(66, 121), loading_zone_far)
+    private final Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone_right).linear(shoot_right.heading(), loading_zone_right.heading());
+    private final Path rightToFarLoad = curve(shoot_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left)
             .heading(Interpolator.piecewise().until(0.2, Interpolator.linear(0, Math.PI/2))
                     .until(1.0, Interpolator.constant(Math.PI/2)));
     private final Path rightToGarden = curve(shoot_right, new Pose(33, 28), garden).linear(shoot_right, garden);

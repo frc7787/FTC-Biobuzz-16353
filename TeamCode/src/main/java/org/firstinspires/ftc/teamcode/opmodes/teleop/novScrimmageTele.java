@@ -170,7 +170,7 @@ public class novScrimmageTele extends OpMode {
                 } else if (gamepad1.dpad_down) {
                     flywheelMotorTwo.setPower(-0.03);
                     flywheelMotorOne.setPower(-0.03);
-                    indicator.setPosition(BLUE);
+                     indicator.setPosition(BLUE);
                 }else{
                     flywheelMotorOne.setPower(0);
                     flywheelMotorTwo.setPower(0);
@@ -209,6 +209,7 @@ public class novScrimmageTele extends OpMode {
                 if (timer.seconds() > 1.6) {
                     flywheelMotorOne.setPower(0);
                     flywheelMotorTwo.setPower(0);
+
 
                     flywheelMotorOne.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                     flywheelMotorTwo.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
