@@ -36,6 +36,9 @@ public class RightPark extends OpMode {
     public boolean partner = false;
     public double delay = 0.0;
     public double delay2 = 0.0;
+
+    public double shootVelocity = 2400.0;
+    public double shootDelay = 200;
     public final Pose start_right = p.of(56, 9, 0);
     public final Pose start_partner = p.of(32, 9, 0);
     public final Pose shoot_right = p.of(58, 14, 0); //also start
@@ -89,8 +92,8 @@ public class RightPark extends OpMode {
                 waitMs(delay2),
                 goShoot(),
                 waitMs(250),
-                flywheel.shootThree(2400.0),
-                waitMs(200),
+                flywheel.shootThree(shootVelocity),
+                waitMs(shootDelay),
                 goPark()
         ).with(flywheel.periodic());
     }
@@ -119,8 +122,12 @@ public class RightPark extends OpMode {
             } else {
                 start_position = start_right;
             }
+        } else if (gamepad1.dpadLeftWasPressed()) {
+            shootDelay += 10;
         }
         telemetry.addData("(dpadR) Partner start position", partner);
+        telemetry.addData("(dpadL) Shoot delay (default 200)", shootDelay);
+
 
         if (gamepad1.leftBumperWasPressed()) {
             delay += 250;
@@ -133,8 +140,14 @@ public class RightPark extends OpMode {
             delay2 += 250;
         } else if (gamepad1.yWasPressed()) {
             delay2 -=250;
+        } else if (gamepad1.aWasPressed()) {
+            shootVelocity += 50;
+        } else if (gamepad1.bWasPressed()) {
+            shootVelocity -= 50;
         }
         telemetry.addData("(x/y) Delay before moving at all", delay2/1000+"s");
+        telemetry.addData("(a/b) Shooting Velocity", shootVelocity);
+
         telemetry.update();
     }
 

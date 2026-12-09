@@ -174,11 +174,12 @@ public class decQualifier extends OpMode {
                 flywheelMotorTwo.setVelocity(currentRpm*sign_switch);
 
                 if (timer.seconds() > 1.6) {
-                    flywheelMotorOne.setVelocity(50);
-                    flywheelMotorTwo.setPower(50);
+                    flywheelMotorOne.setVelocity(200*sign_switch);
+                    //flywheelMotorTwo.setPower(50); set POWER to 50?????????
+                    flywheelMotorTwo.setVelocity(200*sign_switch);
 
-                    flywheelMotorOne.setPower(0.3);
-                    flywheelMotorTwo.setPower(0.3);
+                    //flywheelMotorOne.setPower(0.3);
+                    //flywheelMotorTwo.setPower(0.3);
 
                     flywheelMotorOne.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                     flywheelMotorTwo.setMode(DcMotor.RunMode.RUN_USING_ENCODER);

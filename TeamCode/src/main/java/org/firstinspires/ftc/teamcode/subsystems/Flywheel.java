@@ -39,8 +39,8 @@ public class Flywheel {
 
     double reversed = 1.0;
     public Flywheel(OpMode opMode) {
-        motorOne = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorLeft");
-        motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorRight");
+        motorOne = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorOne");
+        motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorTwo");
         motorTwo.setDirection(DcMotorSimple.Direction.REVERSE);
 
 
