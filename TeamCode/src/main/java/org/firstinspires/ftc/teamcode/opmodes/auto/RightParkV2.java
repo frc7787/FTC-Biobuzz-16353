@@ -14,13 +14,14 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.ConstantsV2;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 
-
+@Disabled
 @Autonomous
 public class RightParkV2 extends OpMode {
     private Follower follower;

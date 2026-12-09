@@ -37,6 +37,8 @@ public class RightPark extends OpMode {
     public double delay = 0.0;
     public double delay2 = 0.0;
 
+    public double delay3 = 0.0;
+
     public double shootVelocity = 2400.0;
     public double shootDelay = 200;
     public final Pose start_right = p.of(56, 9, 0);

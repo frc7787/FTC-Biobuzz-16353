@@ -6,6 +6,8 @@ import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import static org.firstinspires.ftc.teamcode.control.AutoCommandsKt.shoot;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -31,9 +33,11 @@ public class Rightparktest extends OpMode {
     public boolean partner = false;
     public double delay = 0.0;
     public double delay2 = 0.0;
+    public double shootTime = 200.0;
+    public double shootVelocity = 2550;
     public final Pose start_right = p.of(56, 9, 0);
     public final Pose start_partner = p.of(32, 9, 0);
-    public final Pose shoot_right = p.of(58, 14, 0); //also start
+    public final Pose shoot_right = p.of(56, 14, 0); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI);
     public final Pose loading_zone_right = p.of(10, 91, Math.PI/2); //centeredish is 9,104
     public final Pose loading_zone_left = p.of(9, 123, Math.PI/2);
@@ -84,8 +88,7 @@ public class Rightparktest extends OpMode {
                 waitMs(delay2),
                 goShoot(),
                 waitMs(250),
-                flywheel.shootThree(2400.0),
-                waitMs(200),
+                shoot(flywheel, shootVelocity, shootTime),
                 goPark()
         ).with(flywheel.periodic());
     }
@@ -117,6 +120,11 @@ public class Rightparktest extends OpMode {
         }
         telemetry.addData("(dpadR) Partner start position", partner);
 
+        if (gamepad1.dpadLeftWasPressed()) {
+            shootTime += 10;
+        }
+        telemetry.addData("(DpadL) time flywheel runs for", shootTime+"ms");
+
         if (gamepad1.leftBumperWasPressed()) {
             delay += 250;
         } else if (gamepad1.rightBumperWasPressed()) {
@@ -130,6 +138,14 @@ public class Rightparktest extends OpMode {
             delay2 -=250;
         }
         telemetry.addData("(x/y) Delay before moving at all", delay2/1000+"s");
+
+        if (gamepad1.aWasPressed()) {
+            shootVelocity += 50;
+        } else if (gamepad1.bWasPressed()) {
+            shootVelocity -= 50;
+        }
+        telemetry.addData("(a/b) Shooting Velocity", shootVelocity);
+
         telemetry.update();
     }
 
