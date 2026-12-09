@@ -8,6 +8,10 @@ import com.pedropathing.ivy.groups.Groups.sequential
 import com.qualcomm.robotcore.util.ElapsedTime
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel
 
+
+class AutoCommands(partner: Boolean, bottom: Boolean, flywheel: Flywheel) {
+
+}
 val timer = ElapsedTime()
 fun shootThree(flywheel: Flywheel, velocity: Double): Command = Command.build()
     .setStart {flywheel.runWithVelocity(velocity); timer.reset()}
@@ -18,3 +22,5 @@ fun shootThree(flywheel: Flywheel, velocity: Double): Command = Command.build()
 
 fun otherShootThree(flywheel: Flywheel, velocity: Double): Command =
     flywheel.shootThree(velocity).with(flywheel.periodic())
+
+
