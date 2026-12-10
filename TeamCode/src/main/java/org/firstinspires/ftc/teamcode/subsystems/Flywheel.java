@@ -11,9 +11,8 @@ import static java.lang.Math.abs;
 import com.pedropathing.controllers.Controller;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple.Direction;
-import com.qualcomm.robotcore.hardware.DcMotorSimple.Direction.*;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -22,12 +21,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class Flywheel {
 
-    private static final double TICKS_PER_REV = 180;
-    private final DcMotorEx motorOne;
-    private final DcMotorEx motorTwo;
+    private static final double TICKS_PER_REV = 178;
+    private DcMotorEx motorTwo;
+    private DcMotorEx motorOne;
     private final Telemetry telemetry;
 
-    private final Controller psv = Controller.sum(
+    private final Controller pidf = Controller.sum(
             Controller.proportionalFeedforward(0.0075),
             Controller.proportional(0.1),
             Controller.staticFeedforward(0.0065));
@@ -42,6 +41,8 @@ public class Flywheel {
         motorOne = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorOne");
         motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorTwo");
         motorTwo.setDirection(DcMotorSimple.Direction.REVERSE);
+        motorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        motorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
 
         telemetry = opMode.telemetry;
@@ -50,27 +51,32 @@ public class Flywheel {
     public Command setTargetPosition(double target) {
         return instant(()-> this.targetPosition = target);
     }
-
-    public Command useInterpolation = instant(() -> mode = Mode.VELOCITY);
-    public Command runWithVelocity(double Velocity) {
-        return sequential(setTargetVelocity(Velocity), useInterpolation);
-    }
-    public Command usePosition = instant(() -> mode = Mode.POSITION);
-
     public Command runToPosition(double Position) {
         return sequential(setTargetPosition(Position), usePosition);
     }
     public Command runToPosition() {
-        return sequential(setTargetVelocity(targetPosition), usePosition);
+        return sequential(setTargetPosition(targetPosition), usePosition);
     }
+    public Command usePosition = instant(() -> {mode = Mode.POSITION;});
+
+    public Command runWithVelocity(double Velocity) {//lets me use my own PIDF, as supposed to run with encoder
+        return sequential(setTargetVelocity(Velocity), useInterpolation);
+    }
+    public Command useInterpolation = instant(() -> mode = Mode.VELOCITY);
 
     public Command home() {
         return runToPosition(0.0);
     }
+
+    public Command up() {
+        return runToPosition(50.0);
+    }
     public Command off = instant(() -> mode = Mode.OFF);
 
     public Command reset() {
-        return instant(() -> {
+        return instant( () -> {
+                motorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+                motorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         });
     }
     public void reverse() {
@@ -122,13 +128,13 @@ public class Flywheel {
         return infinite(() -> {
             switch (mode) {
                 case VELOCITY:
-                    setPower(psv.calculate(getVelocity(), targetVelocity*reversed));
+                    setPower(pidf.calculate(getVelocity(), targetVelocity*reversed));
                     return;
                 case OFF:
                     setPower(0);
                     return;
                 case POSITION:
-                    setPower(psv.calculate(motorOne.getCurrentPosition()%180, targetPosition));
+                    setPower(pidf.calculate(motorOne.getCurrentPosition()%TICKS_PER_REV, targetPosition));
                     if (abs(motorOne.getCurrentPosition() - targetPosition) < 40) {
                         mode = Mode.OFF;
                     }

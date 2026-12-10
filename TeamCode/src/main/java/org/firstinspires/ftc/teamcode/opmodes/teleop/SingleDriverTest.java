@@ -107,6 +107,8 @@ public class SingleDriverTest extends OpMode {
             telemetry.addLine("Shooter Off");
         }
 
+        telemetry.addData("encoder position", flywheelMotorTwo.getCurrentPosition());
+
         telemetry.update();
 
     }

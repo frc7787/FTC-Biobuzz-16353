@@ -12,7 +12,7 @@ import java.lang.Math;
 
 
 @TeleOp
-public class psvTuner extends LinearOpMode {
+public class pidfTuner extends LinearOpMode {
 
     double kP =0.0, kS=0.0, kV=0.0;
     double[] prev = {kP, kS, kV};
