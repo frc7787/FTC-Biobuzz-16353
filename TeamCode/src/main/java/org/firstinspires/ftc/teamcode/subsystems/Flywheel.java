@@ -44,6 +44,9 @@ public class Flywheel {
         motorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
+        motorOne.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        motorTwo.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
 
         telemetry = opMode.telemetry;
     }
