@@ -87,18 +87,18 @@ public class newRobot extends OpMode {
         if (gamepad1.options) {
             follower.localizer.setHeading(0.0);
         }
-        if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE && !follower.following()) {
+        /*if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE && !follower.following()) {
             follower.setPose(startPose);
             CALIBRATIONAVAILABLE = false;
-        }
-        if (!CALIBRATIONAVAILABLE && !follower.following()) {
+        }*/
+        /*if (!CALIBRATIONAVAILABLE && !follower.following()) {
             if (gamepad1.triangleWasPressed()) {
                 goToPosition(hivePosition1);
             } else if (gamepad1.crossWasPressed()) {
                 goToPosition(hivePosition2);
 
             }
-        }
+        }*/
         if (follower.following()) {
 
             // Pedro controls the robot
@@ -119,26 +119,29 @@ public class newRobot extends OpMode {
             follower.update();
 
 
-        }if(gamepad1.rightBumperWasPressed()){
+        }if(gamepad2.rightBumperWasPressed()){
             SHOOTERleftMotorCH2.setVelocity(motorPower);
             SHOOTERrightMotorEH2.setVelocity(motorPower);
-        }if(gamepad1.leftBumperWasPressed()){
+        }if(gamepad2.leftBumperWasPressed()){
             SHOOTERleftMotorCH2.setPower(0);
             SHOOTERrightMotorEH2.setPower(0);
-        }if(gamepad1.dpadUpWasPressed()){
-            motorPower += 50;
-        }if(gamepad1.dpadDownWasPressed()){
-            motorPower -= 50;
-        }if(gamepad1.triangleWasPressed()){
+        }if(gamepad2.dpadDownWasPressed()){
+            FLIPPERCH3.setPower(0);
+        }if(gamepad2.triangleWasPressed()){
             FLIPPERCH3.setTargetPosition(currentPosition);
             FLIPPERCH3.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             FLIPPERCH3.setPower(0.75);
-        }if (Math.abs(gamepad1.right_trigger) > 0.1) {
-            intakeMotorEH3.setPower(gamepad1.right_trigger * gamepad1.right_trigger);
+        }if (Math.abs(gamepad2.right_trigger) > 0.1) {
+            intakeMotorEH3.setPower(gamepad2.right_trigger * gamepad2.right_trigger);
         } else {
-            intakeMotorEH3.setPower(-gamepad1.left_trigger * gamepad1.left_trigger);
-        }if(gamepad1.crossWasPressed()){
-            FLIPPERCH3.setPower(0);
+            intakeMotorEH3.setPower(-gamepad2.left_trigger * gamepad2.left_trigger);
+        }if(gamepad2.dpad_right){
+            FLIPPERCH3.setPower(0.3);
+        } else if (gamepad2.dpad_left) {
+            FLIPPERCH3.setPower(-0.3);
+        }if(gamepad2.optionsWasPressed()){
+            FLIPPERCH3.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
 
         telemetry.addData("Pose", follower.pose());
