@@ -16,6 +16,8 @@ public class Flipper {
     private boolean on = false;
     private double power = 0.75;
 
+    private double targetPosition;
+
     private boolean runWithPosition = false;
     public Flipper(OpMode opMode) {
         flipper = opMode.hardwareMap.get(DcMotorEx.class, "flipperMotor");
@@ -37,5 +39,11 @@ public class Flipper {
                 flipper.setPower(0.0);
             }
         });
+    }
+
+    enum Mode {
+        POWER,
+        OFF,
+        POSITION
     }
 }

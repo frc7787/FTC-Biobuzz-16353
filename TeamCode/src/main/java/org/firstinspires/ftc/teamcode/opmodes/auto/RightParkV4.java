@@ -42,8 +42,8 @@ public class RightParkV4 extends OpMode {
     public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
     public final Pose start_partner = p.of(32, 9, 0);
     public final Pose shoot_left = p.of(9,132, Math.PI/2);
-    public final Pose loading_zone_right = p.of(10, 91, Math.PI/2); //centeredish is 9,104
-    public final Pose loading_zone_left = p.of(9, 123, Math.PI/2);
+    public final Pose loading_zone_right = p.of(11, 91, Math.PI/2); //centeredish is 9,104
+    public final Pose loading_zone_left = p.of(11, 123, Math.PI/2);
     public final Pose garden = p.of(14,9, Math.PI);
     public Pose under_hive = p.of(59, 64, 0);
 
