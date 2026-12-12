@@ -67,7 +67,7 @@ public class newRobot extends OpMode {
 
     private boolean CALIBRATIONAVAILABLE = true;
     private double motorPower = 2700 ;
-
+    private boolean manualControl = false;
 
     private void goToPosition(Pose destination) {
 
@@ -84,7 +84,7 @@ public class newRobot extends OpMode {
 
     @Override
     public void loop() {
-         int currentPosition = FLIPPERCH3.getCurrentPosition()+380;
+         int currentPosition = FLIPPERCH3.getCurrentPosition()+383;
         if (gamepad1.options) {
             follower.localizer.setHeading(0.0);
         }
@@ -132,15 +132,28 @@ public class newRobot extends OpMode {
             FLIPPERCH3.setTargetPosition(currentPosition);
             FLIPPERCH3.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             FLIPPERCH3.setPower(0.75);
+
         }if (Math.abs(gamepad2.right_trigger) > 0.1) {
             intakeMotorEH3.setPower(gamepad2.right_trigger * gamepad2.right_trigger);
         } else {
             intakeMotorEH3.setPower(-gamepad2.left_trigger * gamepad2.left_trigger);
-        }if(gamepad2.dpad_right){
-            FLIPPERCH3.setPower(0.3);
-        } else if (gamepad2.dpad_left) {
-            FLIPPERCH3.setPower(-0.3);
-        }if(gamepad2.optionsWasPressed()){
+        }
+
+        if(gamepad2.dpadUpWasPressed()){
+            manualControl = !manualControl;
+
+        }
+        if(gamepad2.dpad_right && manualControl){
+            FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            FLIPPERCH3.setPower(0.15);
+        } else if (gamepad2.dpad_left && manualControl) {
+            FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            FLIPPERCH3.setPower(-0.25);
+
+        } else if (!gamepad2.dpad_left && !gamepad2.dpad_right && manualControl) {
+            FLIPPERCH3.setPower(0);
+        }
+        if(gamepad2.optionsWasPressed()){
             FLIPPERCH3.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         }
@@ -151,6 +164,7 @@ public class newRobot extends OpMode {
         telemetry.addData("Following Path", follower.following());
         telemetry.addData("Calibrated", !CALIBRATIONAVAILABLE);
         telemetry.addData("flipper encoder", FLIPPERCH3.getCurrentPosition());
+        telemetry.addData("manual control",manualControl);
         telemetry.update();
     }
 }
