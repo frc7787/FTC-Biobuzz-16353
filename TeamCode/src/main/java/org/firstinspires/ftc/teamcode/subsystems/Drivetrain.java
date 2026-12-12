@@ -31,10 +31,10 @@ public class Drivetrain {
         follower = Constants.create(opMode.hardwareMap);
         follower.setPose(OpModeStorage.autonomousEndPose);
         
-        frontLeft = opMode.hardwareMap.get(DcMotorEx.class, "frontLeft");
-        frontRight = opMode.hardwareMap.get(DcMotorEx.class, "frontRight");
-        backLeft = opMode.hardwareMap.get(DcMotorEx.class, "backLeft");
-        backRight = opMode.hardwareMap.get(DcMotorEx.class, "backRight");
+        frontLeft = opMode.hardwareMap.get(DcMotorEx.class, "frontLeftMotor");
+        frontRight = opMode.hardwareMap.get(DcMotorEx.class, "frontRightMotor");
+        backLeft = opMode.hardwareMap.get(DcMotorEx.class, "backLeftMotor");
+        backRight = opMode.hardwareMap.get(DcMotorEx.class, "backRightMotor");
 
         frontLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);

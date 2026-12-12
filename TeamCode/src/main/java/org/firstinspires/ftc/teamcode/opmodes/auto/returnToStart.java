@@ -29,10 +29,10 @@ public class returnToStart extends OpMode {
 
     ///left and right are relative to the driver
 
-    public final Pose shoot_right = p.of(56, 9, Math.PI/2); //also start
-    public final Pose shoot_left = p.of(9,132, 3*Math.PI/2);
+    public final Pose shoot_right = p.of(56, 9, Math.PI); //also start
+    public final Pose shoot_left = p.of(9,132, 0);
     public final Pose loading_zone = p.of(9, 91, Math.PI);
-    public final Pose garden = p.of(9,9, 3*Math.PI/2);
+    public final Pose garden = p.of(9,9, Math.PI);
 
     private final Path LoadToRight = curve(loading_zone, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
     private final Path rightToGarden = curve(shoot_right, new Pose(33, 28), garden).linear(shoot_right, garden);
@@ -52,7 +52,7 @@ public class returnToStart extends OpMode {
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(loading_zone);
+        follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
 
         flywheel = new Flywheel(this);
