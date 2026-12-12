@@ -37,13 +37,14 @@ public class Rightparktest extends OpMode {
     public boolean partner = false;
     public double delay = 0.0;
     public double delay2 = 0.0;
-    public double shootTime = 200.0;
+    public double delay3 = 0.0;
+    public double shootTime = 500.0;
     public double shootVelocity = 2550;
-    public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
+    public final Pose start_right = p.of(60, 9, 3*Math.PI/2);
     public final Pose start_partner = p.of(32, 9, 3*Math.PI/2);
     public final Pose shoot_left = p.of(9,132, Math.PI/2);
-    public final Pose loading_zone_right = p.of(10, 91, Math.PI); //centeredish is 9,104
-    public final Pose loading_zone_left = p.of(9, 123, 0);
+    public final Pose loading_zone_right = p.of(10, 91, 3*Math.PI/2); //centeredish is 9,104
+    public final Pose loading_zone_left = p.of(9, 123, 3*Math.PI/2);
     public final Pose garden = p.of(14,9, Math.PI);
     public Pose under_hive = p.of(59, 64, 3*Math.PI/2);
 
@@ -77,18 +78,23 @@ public class Rightparktest extends OpMode {
     }
 
     private Command goShoot() {
-        return sequential(
-                follow(follower, startToHive),
-                waitMs(delay),
-                follow(follower, hiveToShoot),
-                waitMs(250));
+        if (partner) {
+            return sequential(
+                    waitMs(delay2),
+                    follow(follower, startToHive),
+                    waitMs(delay),
+                    follow(follower, hiveToShoot),
+                    waitMs(250));
+        } else {
+            return waitMs(delay2);
+        }
     }
 
     private Command autoRoutine() {
         return sequential(
-                waitMs(delay2),
-                goShoot().unless(() -> !partner),
+                goShoot(),
                 shoot(shooter, flipper, shootVelocity, shootTime),
+                waitMs(delay),
                 goPark()
         ).with(shooter.periodic()).with(flipper.periodic());
     }
@@ -139,10 +145,14 @@ public class Rightparktest extends OpMode {
 
         if (gamepad1.xWasPressed()) {
             delay2 += 250;
-        } else if (gamepad1.yWasPressed()) {
-            delay2 -=250;
         }
-        telemetry.addData("(x/y) Delay before moving at all", delay2/1000+"s");
+        telemetry.addData("(x) delay before moving at all", delay2/1000+"s");
+
+        if (gamepad1.yWasPressed()) {
+            delay3 += 250;
+        }
+        telemetry.addData("(y) delay after shooting", delay2/1000+"s");
+
 
         if (gamepad1.aWasPressed()) {
             shootVelocity += 50;

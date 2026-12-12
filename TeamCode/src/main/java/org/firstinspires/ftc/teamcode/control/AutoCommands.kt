@@ -16,5 +16,9 @@ val timer = ElapsedTime()
 fun shoot(shooter: Shooter, flipper: Flipper, velocity: Double, time: Double=200.0): Command =
     sequential(deadline(waitMs(time), shooter.runWithVelocity(velocity), flipper.on()), shooter.off, flipper.off()) //changed so shooter goes up instead of stops. we will see
 
+fun shoot(shooter: Shooter, velocity: Double, time: Double=200.0): Command =
+    sequential(deadline(waitMs(time), shooter.runWithVelocity(velocity)), shooter.off) //changed so shooter goes up instead of stops. we will see
+
+
 fun shootThree(shooter: Shooter, velocity: Double): Command =
     shooter.shootThree(velocity).with(shooter.periodic())

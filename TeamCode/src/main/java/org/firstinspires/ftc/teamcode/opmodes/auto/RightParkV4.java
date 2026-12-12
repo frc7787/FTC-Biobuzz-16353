@@ -37,7 +37,7 @@ public class RightParkV4 extends OpMode {
     public boolean partner = false;
     public double delay = 0.0;
     public double delay2 = 0.0;
-    public double shootTime = 200.0;
+    public double shootTime = 500.0;
     public double shootVelocity = 2550;
     public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
     public final Pose start_partner = p.of(32, 9, 0);
@@ -77,17 +77,21 @@ public class RightParkV4 extends OpMode {
     }
 
     private Command goShoot() {
-        return sequential(
-                follow(follower, startToHive),
-                waitMs(delay),
-                follow(follower, hiveToShoot),
-                waitMs(250));
+        if (partner) {
+            return sequential(
+                    waitMs(delay2),
+                    follow(follower, startToHive),
+                    waitMs(delay),
+                    follow(follower, hiveToShoot),
+                    waitMs(250));
+        } else {
+            return waitMs(delay2);
+        }
     }
 
     private Command autoRoutine() {
         return sequential(
-                waitMs(delay2),
-                goShoot().unless(() -> !partner),
+                goShoot(),
                 shoot(shooter, flipper, shootVelocity, shootTime),
                 intakeCommand,
                 follow(follower, rightToGarden),

@@ -125,9 +125,9 @@ public class MoveForwardAuto extends OpMode {
         follower.update();
 
         // init HARDWARE
-        flywheelMotorOne = hardwareMap.get(DcMotorEx.class, "shootRight");
+        flywheelMotorOne = hardwareMap.get(DcMotorEx.class, "shooterRight");
         flywheelMotorOne.setDirection(DcMotorSimple.Direction.REVERSE);
-        flywheelMotorTwo = hardwareMap.get(DcMotorEx.class, "ShootLeft");
+        flywheelMotorTwo = hardwareMap.get(DcMotorEx.class, "shooterLeft");
         flywheelMotorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheelMotorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 

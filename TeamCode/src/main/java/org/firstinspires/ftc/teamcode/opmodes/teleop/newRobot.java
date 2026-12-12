@@ -148,7 +148,7 @@ public class newRobot extends OpMode {
             FLIPPERCH3.setPower(0.15);
         } else if (gamepad2.dpad_left && manualControl) {
             FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            FLIPPERCH3.setPower(-0.25);
+            FLIPPERCH3.setPower(-0.15);
 
         } else if (!gamepad2.dpad_left && !gamepad2.dpad_right && manualControl) {
             FLIPPERCH3.setPower(0);

@@ -14,9 +14,11 @@ import java.lang.Math;
 @TeleOp
 public class pidfTuner extends LinearOpMode {
 
-    double kP =0.0033, kS=0.16, kV=0.00027;
-    double[] prev = {kP, kS, kV};
-    double scalar = 0.001;
+    double kPL =0.000000, kSL=0.000000, kVL=0.000000;
+    double kPR =0.000000, kSR=0.000000, kVR=0.000000;
+
+    double kP =0.000000, kS=0.000000, kV=0.000000;
+    double scalar = 0.001000;
     double target =1000.0;
 
     @Override
@@ -31,7 +33,6 @@ public class pidfTuner extends LinearOpMode {
 
         Command kStuner = Command.build()
                 .setStart(() -> {
-                    prev[0] = kP; prev[1] = kS; prev[2] = kV;
                     kS =0.0; kP =0.0; kV =0.0;})
                 .setExecute(() -> {
                     if (gamepad1.dpadLeftWasPressed()) {
@@ -51,13 +52,11 @@ public class pidfTuner extends LinearOpMode {
                             "barely begins to move without" +
                             "\n stalling, increment with arrows");
                     telemetry.addData("increment", 0.25*scalar);
-                    telemetry.addData("previous constants", prev);
                 })
-                .setDone(() -> gamepad1.leftBumperWasPressed());
+                .setDone(() -> gamepad1.optionsWasPressed());
 
         Command kVtuner = Command.build()
                 .setStart(() -> {
-                    prev[0] = kP; prev[1] = kS; prev[2] = kV;
                     kP =0.0; kV =0.0;})
                 .setExecute(() -> {
                     if (gamepad1.dpadLeftWasPressed()) {
@@ -76,13 +75,11 @@ public class pidfTuner extends LinearOpMode {
                     telemetry.addData("Press left bumper when velocity is correct",
                                     "\n increment with arrows");
                     telemetry.addData("increment", 0.25*scalar);
-                    telemetry.addData("previous constants", prev);
                 })
-                .setDone(() -> gamepad1.leftBumperWasPressed());
+                .setDone(() -> gamepad1.optionsWasPressed());
 
         Command kPtuner = Command.build()
                 .setStart(() -> {
-                    prev[0] = kP; prev[1] = kS; prev[2] = kV;
                     kP =0.0;})
                 .setExecute(() -> {
                     if (gamepad1.dpadLeftWasPressed()) {
@@ -101,24 +98,27 @@ public class pidfTuner extends LinearOpMode {
                     telemetry.addData("Press left bumper when velocity has desired behaviour",
                             "\n increment with arrows");
                     telemetry.addData("increment", 0.25*scalar);
-                    telemetry.addData("previous constants", prev);
+
                 })
-                .setDone(() -> gamepad1.leftBumperWasPressed());
+                .setDone(() -> gamepad1.optionsWasPressed());
 
 
 
         waitForStart();
 
         while (opModeIsActive()) {
-            if (gamepad1.start) { motorOne.setPower(0.0);} else {
-                motorOne.setPower(kP*(target-motorOne.getVelocity()) + kV*target + kS*Math.signum(target));}
-            if (gamepad1.aWasPressed() && !Scheduler.isScheduled(kStuner)) {
+            if (gamepad1.triangle) { motorOne.setPower(0.0);
+                motorTwo.setPower(0.0);} else {
+                motorOne.setPower(kPL*(target-motorOne.getVelocity()) + kVL*target + kSL*Math.signum(target));
+                motorTwo.setPower(kPR*(target-motorOne.getVelocity()) + kVR*target + kSR*Math.signum(target));
+            }
+            if (gamepad1.circleWasPressed() && !Scheduler.isScheduled(kStuner)) {
                 Scheduler.schedule(kStuner);
             }
-            if (gamepad1.bWasPressed() && !Scheduler.isScheduled(kStuner)) {
+            if (gamepad1.squareWasPressed() && !Scheduler.isScheduled(kVtuner)) {
                 Scheduler.schedule(kVtuner);
             }
-            if (gamepad1.yWasPressed() && !Scheduler.isScheduled(kStuner)) {
+            if (gamepad1.crossWasPressed() && !Scheduler.isScheduled(kPtuner)) {
                 Scheduler.schedule(kPtuner);
             }
             if (gamepad1.rightBumperWasPressed()) {
@@ -127,7 +127,8 @@ public class pidfTuner extends LinearOpMode {
                 target-= 100;
             }
             telemetry.addData("Shooter Target Velocity", target);
-            telemetry.addData("Shooter Velocity", motorOne.getVelocity());
+            telemetry.addData("Shooter Left Velocity", motorOne.getVelocity());
+            telemetry.addData("Shooter Right Velocity", motorTwo.getVelocity());
 
             Scheduler.execute();
 
