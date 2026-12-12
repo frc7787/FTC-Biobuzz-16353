@@ -20,7 +20,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.drivetrain.DrivePowers;
 import static com.pedropathing.api.Paths.line;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedro.ConstantsV2;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
 
@@ -49,7 +49,7 @@ public class newRobot extends OpMode {
     @Override
     public void init()  {
         //initalization for drive code
-        follower = ConstantsV2.create(hardwareMap);
+        follower = Constants.create(hardwareMap);
 
         //Shooter motor's initialization
         SHOOTERrightMotorEH2 = hardwareMap.get(DcMotorEx.class, "shooterRight");

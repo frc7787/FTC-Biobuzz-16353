@@ -75,10 +75,7 @@ public class teleOp extends OpMode {
             flywheel.adjustTarget(-100);
         }
         if (gamepad2.xWasPressed()) {
-            flywheel.toggle();
-        } else if (gamepad2.dpadLeftWasPressed()) {
-            flywheel.home();
-        }
+            flywheel.toggle();}
         if (gamepad2.dpadRightWasPressed()) {
             flywheel.reverse();
         }
