@@ -26,7 +26,6 @@ public class Flywheel {
     private DcMotorEx motorOne;
     private final Telemetry telemetry;
 
-    /*
     private final Controller pidf = Controller.sum(
             Controller.proportionalFeedforward(0.00027),
             Controller.proportional(0.0033),
