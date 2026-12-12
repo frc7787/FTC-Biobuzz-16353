@@ -20,17 +20,17 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.drivetrain.DrivePowers;
 import static com.pedropathing.api.Paths.line;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.pedro.ConstantsV2;
 
 
-@Disabled
+
 @TeleOp
 public class newRobot extends OpMode {
     //direction's are based of off the assumption that the intake is the front of the robot
     //CH = control hub, and EH = expansion hub
     // shooter motor names are different in code than the are in config
     //continue from prevouis line: SHOOTERleftMotorCH2 is called shooterLeft and SHOTERrightEH2 is called shooterRight
-    private DcMotorEx SHOOTERleftMotorCH2, SHOOTERrightMotorEH2,
+     private DcMotorEx SHOOTERleftMotorCH2, SHOOTERrightMotorEH2,
     //FLIPPERCH3 is called flipperMotor
     //intakeMotorEH3 is called intakeMotor on config
     intakeMotorEH3, FLIPPERCH3;
@@ -49,22 +49,24 @@ public class newRobot extends OpMode {
     @Override
     public void init()  {
         //initalization for drive code
-        follower = Constants.create(hardwareMap);
+        follower = ConstantsV2.create(hardwareMap);
 
         //Shooter motor's initialization
         SHOOTERrightMotorEH2 = hardwareMap.get(DcMotorEx.class, "shooterRight");
         SHOOTERleftMotorCH2 = hardwareMap.get(DcMotorEx.class, "shooterLeft");
-        SHOOTERrightMotorEH2.setDirection(DcMotorSimple.Direction.REVERSE);
+        SHOOTERleftMotorCH2.setDirection(DcMotorSimple.Direction.REVERSE);
         //Flipper motor initialization
         FLIPPERCH3 = hardwareMap.get(DcMotorEx.class, "flipperMotor");
         FLIPPERCH3.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        FLIPPERCH3.setDirection(DcMotorSimple.Direction.REVERSE);
         //Intake Motor intialization
         intakeMotorEH3 = hardwareMap.get(DcMotorEx.class, "intakeMotor");
     }
 
     private boolean CALIBRATIONAVAILABLE = true;
-    private double motorPower = 0.3;
+    private double motorPower = 2700 ;
+
 
     private void goToPosition(Pose destination) {
 
@@ -81,6 +83,7 @@ public class newRobot extends OpMode {
 
     @Override
     public void loop() {
+         int currentPosition = FLIPPERCH3.getCurrentPosition()+380;
         if (gamepad1.options) {
             follower.localizer.setHeading(0.0);
         }
@@ -117,21 +120,33 @@ public class newRobot extends OpMode {
 
 
         }if(gamepad1.rightBumperWasPressed()){
-            SHOOTERleftMotorCH2.setPower(motorPower);
-            SHOOTERrightMotorEH2.setPower(motorPower);
+            SHOOTERleftMotorCH2.setVelocity(motorPower);
+            SHOOTERrightMotorEH2.setVelocity(motorPower);
         }if(gamepad1.leftBumperWasPressed()){
             SHOOTERleftMotorCH2.setPower(0);
             SHOOTERrightMotorEH2.setPower(0);
         }if(gamepad1.dpadUpWasPressed()){
-            motorPower += 0.05;
+            motorPower += 50;
         }if(gamepad1.dpadDownWasPressed()){
-            motorPower -= 0.05;
+            motorPower -= 50;
+        }if(gamepad1.triangleWasPressed()){
+            FLIPPERCH3.setTargetPosition(currentPosition);
+            FLIPPERCH3.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            FLIPPERCH3.setPower(0.75);
+        }if (Math.abs(gamepad1.right_trigger) > 0.1) {
+            intakeMotorEH3.setPower(gamepad1.right_trigger * gamepad1.right_trigger);
+        } else {
+            intakeMotorEH3.setPower(-gamepad1.left_trigger * gamepad1.left_trigger);
+        }if(gamepad1.crossWasPressed()){
+            FLIPPERCH3.setPower(0);
         }
+
         telemetry.addData("Pose", follower.pose());
         telemetry.addData("Heading", follower.pose().heading());
         telemetry.addData("Heading", follower.pose().heading());
         telemetry.addData("Following Path", follower.following());
         telemetry.addData("Calibrated", !CALIBRATIONAVAILABLE);
+        telemetry.addData("flipper encoder", FLIPPERCH3.getCurrentPosition());
         telemetry.update();
     }
 }
