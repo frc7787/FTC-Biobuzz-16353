@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -25,13 +26,12 @@ public class Shooter {
     private DcMotorEx motorTwo;
     private DcMotorEx motorOne;
     private final Telemetry telemetry;
+    ElapsedTime timer = new ElapsedTime();
 
-    private final Controller pidf = Controller.sum(
-            Controller.proportionalFeedforward(0.00027),
-            Controller.proportional(0.0033),
-            Controller.staticFeedforward(0.162));
+    double kP =0.0033, kS=0.162, kV=0.00027;
     private Mode mode = Mode.OFF;
-    private double targetVelocity = 1400.0;
+    private double target = 1400.0;
+    private double manualPower = 0.0;
     private final double home = 0.0;
 
 
@@ -39,7 +39,7 @@ public class Shooter {
     public Shooter(OpMode opMode) {
         motorOne = opMode.hardwareMap.get(DcMotorEx.class, "shooterLeft");
         motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "shooterRight");
-        motorTwo.setDirection(DcMotorSimple.Direction.REVERSE);
+        motorOne.setDirection(DcMotorSimple.Direction.REVERSE);
         motorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
@@ -72,16 +72,17 @@ public class Shooter {
     }
 
     public void adjustTarget(double change) {
-        targetVelocity += change;
-        setTargetVelocity(targetVelocity);
+        target += change;
+        setTargetVelocity(target);
     }
 
     public Command setTargetVelocity(double newVelocity) {
-        return instant(() -> this.targetVelocity = newVelocity);
+        return instant(() -> this.target = newVelocity);
     }
 
     public double getVelocity() {
-        return motorOne.getVelocity(AngleUnit.DEGREES)/6.0;
+        return (motorOne.getVelocity() +motorTwo.getVelocity())/2;
+//        return motorOne.getVelocity(AngleUnit.DEGREES)/6.0;
     }
 
     public void setPower(double power) {
@@ -89,18 +90,14 @@ public class Shooter {
         motorTwo.setPower(power);
     }
 
+    public Command setManual(double power) {
+        return instant(()-> {manualPower = power;
+        mode = Mode.MANUAL;});
+    }
 
     public Command shootThree(Double velocity) {
         return sequential(
                 runWithVelocity(velocity),
-                waitMs(200),
-                off
-        );
-    }
-
-    public Command shootThree() {
-        return sequential(
-                useInterpolation,
                 waitMs(200),
                 off
         );
@@ -112,10 +109,13 @@ public class Shooter {
         return infinite(() -> {
             switch (mode) {
                 case VELOCITY:
-                    setPower(pidf.calculate(getVelocity(), targetVelocity*reversed));
+                    setPower((kP*(target-motorOne.getVelocity()) + kV*target + kS*Math.signum(target)));
+                    telemetry.addData("time running (debug)", timer);
                     return;
                 case OFF:
                     setPower(0);
+                case MANUAL:
+                    setPower(manualPower);
                     break;
             }
 
@@ -125,7 +125,8 @@ public class Shooter {
 
     enum Mode {
         OFF,
-        VELOCITY
+        VELOCITY,
+        MANUAL
     }
 }
 

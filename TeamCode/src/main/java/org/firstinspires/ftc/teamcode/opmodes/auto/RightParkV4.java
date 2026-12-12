@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flipper;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-@Autonomous(name = "shoot twice, right")
+@Autonomous(name = "shoot twice, right", group = "$")
 public class RightParkV4 extends OpMode {
     private Follower follower;
     private Shooter shooter;

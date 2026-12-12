@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flipper;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-@Autonomous(name = "shoot once, right")
+@Autonomous(name = "shoot once, right", group = "$")
 public class Rightparktest extends OpMode {
     private Follower follower;
     private Shooter shooter;
@@ -38,12 +38,12 @@ public class Rightparktest extends OpMode {
     public double delay = 0.0;
     public double delay2 = 0.0;
     public double delay3 = 0.0;
-    public double shootTime = 500.0;
-    public double shootVelocity = 2550;
+    public double shootTime = 5000.0;
+    public double shootVelocity = 2700.0;
     public final Pose start_right = p.of(60, 9, 3*Math.PI/2);
     public final Pose start_partner = p.of(32, 9, 3*Math.PI/2);
     public final Pose shoot_left = p.of(9,132, Math.PI/2);
-    public final Pose loading_zone_right = p.of(10, 91, 3*Math.PI/2); //centeredish is 9,104
+    public final Pose loading_zone_right = p.of(11, 91, 3*Math.PI/2); //centeredish is 9,104
     public final Pose loading_zone_left = p.of(9, 123, 3*Math.PI/2);
     public final Pose garden = p.of(14,9, Math.PI);
     public Pose under_hive = p.of(59, 64, 3*Math.PI/2);
@@ -61,13 +61,7 @@ public class Rightparktest extends OpMode {
     private final Path gardenToRight = curve(garden, new Pose(33, 28), start_right).linear(start_right, garden);
     private final Path leftToGarden = line(shoot_left, garden);
     private final Path gardenToLeft = line(garden, shoot_left);
-
-    DcMotorEx intake;
-
-
-//    private Command localShootThree() {
-//        return
-//    }
+    private DcMotorEx intake;
 
     private Command goPark() {
         if (bottom) {
@@ -151,7 +145,7 @@ public class Rightparktest extends OpMode {
         if (gamepad1.yWasPressed()) {
             delay3 += 250;
         }
-        telemetry.addData("(y) delay after shooting", delay2/1000+"s");
+        telemetry.addData("(y) delay after shooting", delay3/1000+"s");
 
 
         if (gamepad1.aWasPressed()) {
@@ -161,6 +155,7 @@ public class Rightparktest extends OpMode {
         }
         telemetry.addData("(a/b) Shooting Velocity", shootVelocity);
 
+        telemetry.addData("velocity", shooter.getVelocity());
         telemetry.update();
     }
 
@@ -168,7 +163,7 @@ public class Rightparktest extends OpMode {
     public void start() {
         follower.setPose(start_position);
         follower.update();
-        Scheduler.schedule(autoRoutine(), flipper.periodic());
+        Scheduler.schedule(autoRoutine(), shooter.periodic(), flipper.periodic());
     }
 
 
