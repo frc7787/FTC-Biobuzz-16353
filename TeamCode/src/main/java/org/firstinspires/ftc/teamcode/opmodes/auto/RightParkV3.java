@@ -21,13 +21,13 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 
 @Autonomous(name="RightParkV3")
 public class RightParkV3 extends OpMode {
     private Follower follower;
-    private Flywheel flywheel;
+    private Shooter shooter;
 
     //private Intake intake;
 
@@ -117,16 +117,16 @@ public class RightParkV3 extends OpMode {
                 waitMs(delay2),
                 // goShoot(),
                 waitMs(250),
-                flywheel.shootThree(shootVelocity),
+                shooter.shootThree(shootVelocity),
                 waitMs(500),
                 //runIntake(intake,-1),
                 startIntake,
                 goInputGarden(),
                 //stopIntake(intake),
                 stopIntake,
-                flywheel.shootThree(shootVelocity),
+                shooter.shootThree(shootVelocity),
                 goPark()
-        ).with(flywheel.periodic());
+        ).with(shooter.periodic());
     }
 
     private static Command runIntake(DcMotorEx intakeMotor, double power) {
@@ -152,7 +152,7 @@ public class RightParkV3 extends OpMode {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
 
-        flywheel = new Flywheel(this);
+        shooter = new Shooter(this);
         intake = hardwareMap.get(DcMotorEx.class, "intakeMotor");
     }
 

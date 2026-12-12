@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 import static com.pedropathing.ivy.commands.Commands.*;
 
@@ -29,7 +29,7 @@ import static com.pedropathing.ivy.commands.Commands.*;
 @Autonomous (name="MoveForwardAuto")
 public class MoveForwardAuto extends OpMode {
     private Follower follower;
-    private Flywheel flywheel;
+    private Shooter shooter;
     private final PoseFactory p = PoseFactory.degrees();
 
     // HARDWARE

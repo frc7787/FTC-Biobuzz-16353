@@ -17,13 +17,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 
 @Autonomous
 public class leftPark extends OpMode {
     private Follower follower;
-    private Flywheel flywheel;
+    private Shooter shooter;
     private final PoseFactory p = PoseFactory.radians();
 
     ///left and right are relative to the driver
@@ -31,7 +31,6 @@ public class leftPark extends OpMode {
         TOP,
         BOTTOM
     }
-    private RightPark.Park park = RightPark.Park.BOTTOM;
     public double delay = 20.0;
     public final Pose start_left = p.of(58, 132, Math.PI);
     public final Pose shoot_left = p.of(58, 127, Math.PI);
@@ -57,10 +56,10 @@ public class leftPark extends OpMode {
                 waitMs(delay),
                 follow(follower, startToShoot),
                 waitMs(250),
-                flywheel.shootThree(2660.0),
+                shooter.shootThree(2660.0),
                 waitMs(200),
                 follow(follower, shootToLoad)
-        ).with(flywheel.periodic());
+        ).with(shooter.periodic());
     }
 
     @Override
@@ -68,7 +67,7 @@ public class leftPark extends OpMode {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
 
-        flywheel = new Flywheel(this);
+        shooter = new Shooter(this);
     }
 
     @Override

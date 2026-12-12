@@ -126,8 +126,8 @@ public class pidfTuner extends LinearOpMode {
             } else if (gamepad1.leftBumperWasPressed()) {
                 target-= 100;
             }
-            telemetry.addData("Flywheel Target Velocity", target);
-            telemetry.addData("Flywheel Velocity", motorOne.getVelocity());
+            telemetry.addData("Shooter Target Velocity", target);
+            telemetry.addData("Shooter Velocity", motorOne.getVelocity());
 
             Scheduler.execute();
 

@@ -12,12 +12,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 @Disabled
 @TeleOp
 public class teleOp extends OpMode {
-    public Flywheel flywheel;
+    public Shooter shooter;
     public DcMotorEx intake;
 
     public Follower follower;
@@ -29,7 +29,7 @@ public class teleOp extends OpMode {
     @Override
     public void init() {
         Scheduler.reset();
-        flywheel = new Flywheel(this);
+        shooter = new Shooter(this);
         intake = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         follower = Constants.create(hardwareMap);
 
@@ -41,7 +41,7 @@ public class teleOp extends OpMode {
         super.start();
 
         schedule(
-                flywheel.periodic()
+                shooter.periodic()
         );
     }
 
@@ -63,21 +63,21 @@ public class teleOp extends OpMode {
 
         telemetry.addData("checkpoint", "1");
 
-        //flywheel logic
+        //shooter logic
         if (gamepad2.bWasPressed()) {
-            flywheel.runWithVelocity(CLOSE_RPM);
+            shooter.runWithVelocity(CLOSE_RPM);
         } else if (gamepad2.aWasPressed()) {
-            flywheel.runWithVelocity(FAR_RPM);
+            shooter.runWithVelocity(FAR_RPM);
         }
         if (gamepad2.dpadUpWasPressed()) {
-            flywheel.adjustTarget(100);
+            shooter.adjustTarget(100);
         } else if (gamepad2.dpadDownWasPressed()) {
-            flywheel.adjustTarget(-100);
+            shooter.adjustTarget(-100);
         }
         if (gamepad2.xWasPressed()) {
-            flywheel.toggle();}
+            shooter.toggle();}
         if (gamepad2.dpadRightWasPressed()) {
-            flywheel.reverse();
+            shooter.reverse();
         }
 
         telemetry.addData("checkpoint", "2");

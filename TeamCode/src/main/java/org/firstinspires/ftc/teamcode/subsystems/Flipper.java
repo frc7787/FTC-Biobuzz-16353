@@ -18,7 +18,7 @@ public class Flipper {
 
     private boolean runWithPosition = false;
     public Flipper(OpMode opMode) {
-        flipper = hardwareMap.get(DcMotorEx.class, "flipperMotor");
+        flipper = opMode.hardwareMap.get(DcMotorEx.class, "flipperMotor");
 
         flipper.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flipper.setMode(DcMotor.RunMode.RUN_USING_ENCODER);

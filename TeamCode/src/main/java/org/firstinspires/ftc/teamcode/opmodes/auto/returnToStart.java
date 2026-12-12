@@ -18,13 +18,13 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 
 @Autonomous(group = "debug")
 public class returnToStart extends OpMode {
     private Follower follower;
-    private Flywheel flywheel;
+    private Shooter shooter;
     private final PoseFactory p = PoseFactory.degrees();
 
     ///left and right are relative to the driver
@@ -43,10 +43,10 @@ public class returnToStart extends OpMode {
     private Command autoRoutine() {
         return parallel(
                 sequential(
-                        flywheel.shootThree(2400.0),
+                        shooter.shootThree(2400.0),
                         waitMs(200),
                         follow(follower, LoadToRight)
-                ), flywheel.periodic());
+                ), shooter.periodic());
     }
     @Override
     public void init() {
@@ -55,7 +55,7 @@ public class returnToStart extends OpMode {
         follower.setPose(OpModeStorage.autonomousEndPose);
         follower.update();
 
-        flywheel = new Flywheel(this);
+        shooter = new Shooter(this);
     }
 
     @Override

@@ -19,7 +19,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
-public class Flywheel {
+public class Shooter {
 
     private static final double TICKS_PER_REV = 178;
     private DcMotorEx motorTwo;
@@ -36,7 +36,7 @@ public class Flywheel {
 
 
     double reversed = 1.0;
-    public Flywheel(OpMode opMode) {
+    public Shooter(OpMode opMode) {
         motorOne = opMode.hardwareMap.get(DcMotorEx.class, "shooterLeft");
         motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "shooterRight");
         motorTwo.setDirection(DcMotorSimple.Direction.REVERSE);

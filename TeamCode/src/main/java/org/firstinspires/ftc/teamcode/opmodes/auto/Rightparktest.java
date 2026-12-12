@@ -22,12 +22,14 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.Flipper;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
-@Autonomous(name = "one shoot, right")
+@Autonomous(name = "shoot once, right")
 public class Rightparktest extends OpMode {
     private Follower follower;
-    private Flywheel flywheel;
+    private Shooter shooter;
+    private Flipper flipper;
     private final PoseFactory p = PoseFactory.radians();
 
     ///left and right are relative to the driver
@@ -91,17 +93,17 @@ public class Rightparktest extends OpMode {
         return sequential(
                 waitMs(delay2),
                 goShoot(),
-                waitMs(1000),
-                shoot(flywheel, shootVelocity, shootTime),
+                waitMs(250),
+                shoot(shooter, flipper, shootVelocity, shootTime),
 //                intakeCommand,
 //                follow(follower, rightToGarden),
 //                waitMs(2000),
 //                stopIntake,
 //                follow(follower, gardenToRight),
 //                waitMs(1000),
-//                shoot(flywheel, shootVelocity, shootTime),
+//                shoot(shooter, shootVelocity, shootTime),
                 goPark()
-        ).with(flywheel.periodic());
+        ).with(shooter.periodic()).with(flipper.periodic());
     }
 
     public Command intakeCommand = instant(() -> {intake.setPower(0.75);});
@@ -113,7 +115,8 @@ public class Rightparktest extends OpMode {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
 
-        flywheel = new Flywheel(this);
+        flipper = new Flipper(this);
+        shooter = new Shooter(this);
     }
 
     @Override
@@ -138,7 +141,7 @@ public class Rightparktest extends OpMode {
         if (gamepad1.dpadLeftWasPressed()) {
             shootTime += 10;
         }
-        telemetry.addData("(DpadL) time flywheel runs for", shootTime+"ms");
+        telemetry.addData("(DpadL) time shooter runs for", shootTime+"ms");
 
         if (gamepad1.leftBumperWasPressed()) {
             delay += 250;
