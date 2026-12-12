@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-@Disabled
+
 @TeleOp(name= "rookieTeleOp", group = "$")
 public class rookieTeleOp extends OpMode {
     private DcMotorEx  frontRight,frontLeft, backRight, backLeft,
@@ -51,12 +51,18 @@ public class rookieTeleOp extends OpMode {
         backLeft.setPower(backLeftPower);
         frontRight.setPower(frontRightPower);
         backRight.setPower(backRightPower);
-        if(Math.abs(gamepad2.right_trigger)>0.1) {
+        offHome = intakeMotor.getCurrentPosition()-(intakeMotor.getCurrentPosition()%393);
+        if(Math.abs(gamepad1.right_trigger)>0.1) {
             intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            intakeMotor.setPower(gamepad2.right_trigger * gamepad2.right_trigger);
+            intakeMotor.setPower(gamepad1.right_trigger * gamepad1.right_trigger);
         }else {
             intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            intakeMotor.setPower(-gamepad2.left_trigger * gamepad2.left_trigger);
+            intakeMotor.setPower(-gamepad1.left_trigger * gamepad1.left_trigger);
+        }if(gamepad1.xWasPressed()){
+            intakeMotor.setTargetPosition(intakeMotor.getCurrentPosition());
+            intakeMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            intakeMotor.setPower(0.8);
+
         }
         telemetry.addData("Current position",intakeMotor.getCurrentPosition());
     }

@@ -19,6 +19,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.drivetrain.DrivePowers;
 import static com.pedropathing.api.Paths.line;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -40,11 +42,13 @@ public class newRobot extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
 
     // Starting position for red
-    private final Pose startPose = p.of(0, 144, 0);
+    private final Pose startPose = p.of(8.5, 144, 0);
 
     //destinations for red hives
-    private final Pose hivePosition1 = p.of(24, 24, 216.04);
-    private final Pose hivePosition2 = p.of(24, 120, 143.81);
+    //33, 133
+    //50,67
+    private final Pose hivePosition1 = p.of(23, 20, 216.04);
+    private final Pose hivePosition2 = p.of(40, 136.7, 129);
 
 
     @Override
@@ -74,6 +78,7 @@ public class newRobot extends OpMode {
         // Read current robot position
         Pose currentPose = follower.pose();
 
+
         // Create a path from current position
         // to the selected destination
         Path path = line(currentPose, destination).linear(currentPose, destination);
@@ -85,42 +90,61 @@ public class newRobot extends OpMode {
     @Override
     public void loop() {
          int currentPosition = FLIPPERCH3.getCurrentPosition()+383;
-        if (gamepad1.options) {
+        // Reset heading
+        if (gamepad1.optionsWasPressed()) {
             follower.localizer.setHeading(0.0);
         }
-        /*if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE && !follower.following()) {
+
+        telemetry.addData("heading checkpoint", follower.pose().heading());
+
+// Calibrate starting position b
+        if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE) {
             follower.setPose(startPose);
             CALIBRATIONAVAILABLE = false;
-        }*/
-        /*if (!CALIBRATIONAVAILABLE && !follower.following()) {
+        }
+
+// Start autonomous paths
+        if (!follower.following() && !CALIBRATIONAVAILABLE) {
+
             if (gamepad1.triangleWasPressed()) {
                 goToPosition(hivePosition1);
-            } else if (gamepad1.crossWasPressed()) {
+            }
+
+            else if (gamepad1.crossWasPressed()) {
                 goToPosition(hivePosition2);
 
+
             }
-        }*/
+        }
+
+// Interrupt autonomous movement
         if (follower.following()) {
 
-            // Pedro controls the robot
-            follower.update();
+            // Check whether driver wants manual control
+            if (Math.abs(gamepad1.left_stick_x) > 0.15 ||
+                    Math.abs(gamepad1.left_stick_y) > 0.15 ||
+                    Math.abs(gamepad1.right_stick_x) > 0.15 ||
+                    gamepad1.circleWasPressed()) {
 
-        } else {
+                follower.stop();
+            }
+        }
 
-            // Driver controls the robot
-            follower.manual(
-                    ManualDrive.fieldCentric(
-                            -gamepad1.left_stick_y,
-                            -gamepad1.left_stick_x,
-                            -gamepad1.right_stick_x,
-                            follower.pose().heading()
-                    )
+// Update Pedro
+if (!follower.following()) {
+    follower.manual(
+            ManualDrive.fieldCentric(
+                    -gamepad1.left_stick_y,
+                   -gamepad1.left_stick_x,
+                    -gamepad1.right_stick_x,
+                    follower.pose().heading()
+            )
             );
+}
 
-            follower.update();
-
-
-        }if(gamepad2.rightBumperWasPressed()){
+//// Update Pedro every loop
+follower.update();
+        if(gamepad2.rightBumperWasPressed()){
             SHOOTERleftMotorCH2.setVelocity(motorPower);
             SHOOTERrightMotorEH2.setVelocity(motorPower);
         }if(gamepad2.leftBumperWasPressed()){
@@ -148,7 +172,7 @@ public class newRobot extends OpMode {
             FLIPPERCH3.setPower(0.15);
         } else if (gamepad2.dpad_left && manualControl) {
             FLIPPERCH3.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            FLIPPERCH3.setPower(-0.15);
+            FLIPPERCH3.setPower(-0.25);
 
         } else if (!gamepad2.dpad_left && !gamepad2.dpad_right && manualControl) {
             FLIPPERCH3.setPower(0);
