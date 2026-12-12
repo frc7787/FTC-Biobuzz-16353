@@ -40,24 +40,24 @@ public class Rightparktest extends OpMode {
     public double shootTime = 200.0;
     public double shootVelocity = 2550;
     public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
-    public final Pose start_partner = p.of(32, 9, 0);
+    public final Pose start_partner = p.of(32, 9, 3*Math.PI/2);
     public final Pose shoot_right = p.of(63, 14, 3*Math.PI); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI/2);
-    public final Pose loading_zone_right = p.of(10, 91, Math.PI/2); //centeredish is 9,104
-    public final Pose loading_zone_left = p.of(9, 123, Math.PI/2);
+    public final Pose loading_zone_right = p.of(10, 91, Math.PI); //centeredish is 9,104
+    public final Pose loading_zone_left = p.of(9, 123, 0);
     public final Pose garden = p.of(14,9, Math.PI);
-    public Pose under_hive = p.of(59, 64, 0);
+    public Pose under_hive = p.of(59, 64, 3*Math.PI/2);
 
     public Pose start_position = start_right;
 
 
-    private final Path startToHive = curve(start_partner, new Pose(24, 58), new Pose(66, 13), under_hive).linear(shoot_right.heading(), under_hive.heading());
+    private final Path startToHive = curve(start_partner, new Pose(24, 58), new Pose(66, 13), under_hive).linear(shoot_right, under_hive);
     private final Path hiveToShoot = line(under_hive, shoot_right).linear(under_hive, shoot_right);
     private final Path startToShootBasic = line(start_position, shoot_right).linear(start_position, shoot_right);
-    private final Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone_right).linear(shoot_right.heading(), loading_zone_right.heading());
-    private final Path rightToFarLoad = curve(shoot_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left)
-            .heading(Interpolator.piecewise().until(0.2, Interpolator.linear(0, Math.PI/2))
-                    .until(1.0, Interpolator.constant(Math.PI/2)));
+    private final Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone_right).linear(shoot_right, loading_zone_right);
+    private final Path rightToFarLoad = curve(shoot_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left).constant(loading_zone_left);
+//            .heading(Interpolator.piecewise().until(0.2, Interpolator.linear(0, Math.PI/2))
+//                    .until(1.0, Interpolator.constant(Math.PI/2)));
     private final Path rightToGarden = curve(shoot_right, new Pose(33, 9), garden).linear(shoot_right, garden);
     private final Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
     private final Path leftToGarden = line(shoot_left, garden);
