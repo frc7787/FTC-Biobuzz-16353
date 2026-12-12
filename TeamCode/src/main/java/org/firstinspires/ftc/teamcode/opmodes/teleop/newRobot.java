@@ -24,7 +24,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 
 
-@TeleOp
+@TeleOp(name= "newRobot", group = "$")
+
 public class newRobot extends OpMode {
     //direction's are based of off the assumption that the intake is the front of the robot
     //CH = control hub, and EH = expansion hub

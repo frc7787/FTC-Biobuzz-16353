@@ -51,18 +51,12 @@ public class rookieTeleOp extends OpMode {
         backLeft.setPower(backLeftPower);
         frontRight.setPower(frontRightPower);
         backRight.setPower(backRightPower);
-        offHome = intakeMotor.getCurrentPosition()-(intakeMotor.getCurrentPosition()%393);
         if(Math.abs(gamepad2.right_trigger)>0.1) {
             intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             intakeMotor.setPower(gamepad2.right_trigger * gamepad2.right_trigger);
         }else {
             intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             intakeMotor.setPower(-gamepad2.left_trigger * gamepad2.left_trigger);
-        }if(gamepad2.xWasPressed()){
-            intakeMotor.setTargetPosition(intakeMotor.getCurrentPosition());
-            intakeMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            intakeMotor.setPower(0.8);
-
         }
         telemetry.addData("Current position",intakeMotor.getCurrentPosition());
     }
