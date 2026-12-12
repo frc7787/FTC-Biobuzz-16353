@@ -22,7 +22,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
-import org.firstinspires.ftc.teamcode.subsystems.Intake;
 
 
 @Autonomous(name="RightParkV3")
@@ -120,7 +119,6 @@ public class RightParkV3 extends OpMode {
                 waitMs(250),
                 flywheel.shootThree(shootVelocity),
                 waitMs(500),
-                flywheel.home(),
                 //runIntake(intake,-1),
                 startIntake,
                 goInputGarden(),

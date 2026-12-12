@@ -1,13 +1,12 @@
 package org.firstinspires.ftc.teamcode.control
 
 import com.pedropathing.ivy.Command
-import com.pedropathing.ivy.commands.Commands
+import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.commands.Commands.waitMs
 import com.pedropathing.ivy.groups.Groups.deadline
-import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.sequential
+import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.util.ElapsedTime
-import org.firstinspires.ftc.robotcore.internal.system.Deadline
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel
 
 
@@ -20,5 +19,3 @@ fun shoot(flywheel: Flywheel, velocity: Double, time: Double=200.0): Command =
 
 fun shootThree(flywheel: Flywheel, velocity: Double): Command =
     flywheel.shootThree(velocity).with(flywheel.periodic())
-
-

@@ -1,6 +1,7 @@
 
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -14,6 +15,7 @@ import com.pedropathing.follower.ManualDrive;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+@Disabled
 @TeleOp
 public class decQualifier extends OpMode {
 

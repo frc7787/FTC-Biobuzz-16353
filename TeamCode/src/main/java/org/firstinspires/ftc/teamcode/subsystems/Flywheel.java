@@ -32,14 +32,13 @@ public class Flywheel {
             Controller.staticFeedforward(0.162));
     private Mode mode = Mode.OFF;
     private double targetVelocity = 1400.0;
-    private double targetPosition = 0.0;
     private final double home = 0.0;
 
 
     double reversed = 1.0;
     public Flywheel(OpMode opMode) {
-        motorOne = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorOne");
-        motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "flywheelMotorTwo");
+        motorOne = opMode.hardwareMap.get(DcMotorEx.class, "shooterLeft");
+        motorTwo = opMode.hardwareMap.get(DcMotorEx.class, "shooterRight");
         motorTwo.setDirection(DcMotorSimple.Direction.REVERSE);
         motorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -51,29 +50,11 @@ public class Flywheel {
         telemetry = opMode.telemetry;
     }
 
-    public Command setTargetPosition(double target) {
-        return instant(()-> this.targetPosition = target);
-    }
-    public Command runToPosition(double Position) {
-        return sequential(setTargetPosition(Position), usePosition);
-    }
-    public Command runToPosition() {
-        return sequential(setTargetPosition(targetPosition), usePosition);
-    }
-    public Command usePosition = instant(() -> {mode = Mode.POSITION;});
-
     public Command runWithVelocity(double Velocity) {//lets me use my own PIDF, as supposed to run with encoder
         return sequential(setTargetVelocity(Velocity), useInterpolation);
     }
     public Command useInterpolation = instant(() -> mode = Mode.VELOCITY);
 
-    public Command home() {
-        return runToPosition(0.0);
-    }
-
-    public Command up() {
-        return runToPosition(50.0);
-    }
     public Command off = instant(() -> mode = Mode.OFF);
 
     public Command reset() {
@@ -135,12 +116,6 @@ public class Flywheel {
                     return;
                 case OFF:
                     setPower(0);
-                    return;
-                case POSITION:
-                    setPower(pidf.calculate(motorOne.getCurrentPosition()%TICKS_PER_REV, targetPosition));
-                    if (abs(motorOne.getCurrentPosition() - targetPosition) < 40) {
-                        mode = Mode.OFF;
-                    }
                     break;
             }
 
@@ -150,8 +125,7 @@ public class Flywheel {
 
     enum Mode {
         OFF,
-        VELOCITY,
-        POSITION
+        VELOCITY
     }
 }
 

@@ -25,8 +25,8 @@ public class pidfTuner extends LinearOpMode {
 
         //TelemetryManager panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
-        DcMotorEx motorOne = hardwareMap.get(DcMotorEx.class, "flywheelMotorOne");
-        DcMotorEx motorTwo = hardwareMap.get(DcMotorEx.class, "flywheelMotorTwo");
+        DcMotorEx motorOne = hardwareMap.get(DcMotorEx.class, "shooterLeft");
+        DcMotorEx motorTwo = hardwareMap.get(DcMotorEx.class, "shooterRight");
         motorTwo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         Command kStuner = Command.build()

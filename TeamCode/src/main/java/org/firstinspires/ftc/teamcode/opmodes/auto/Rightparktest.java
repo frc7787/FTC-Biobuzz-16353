@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 
-@Autonomous
+@Autonomous(name = "one shoot, right")
 public class Rightparktest extends OpMode {
     private Follower follower;
     private Flywheel flywheel;
@@ -37,7 +37,7 @@ public class Rightparktest extends OpMode {
     public double delay2 = 0.0;
     public double shootTime = 200.0;
     public double shootVelocity = 2550;
-    public final Pose start_right = p.of(56, 9, Math.PI);
+    public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
     public final Pose start_partner = p.of(32, 9, 0);
     public final Pose shoot_right = p.of(63, 14, Math.PI); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI);
