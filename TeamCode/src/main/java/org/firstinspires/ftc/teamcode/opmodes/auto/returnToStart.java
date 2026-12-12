@@ -29,14 +29,14 @@ public class returnToStart extends OpMode {
 
     ///left and right are relative to the driver
 
-    public final Pose shoot_right = p.of(56, 9, Math.PI); //also start
+    public final Pose start_right = p.of(56, 9, Math.PI); //also start
     public final Pose shoot_left = p.of(9,132, 0);
     public final Pose loading_zone = p.of(9, 91, Math.PI);
     public final Pose garden = p.of(9,9, Math.PI);
 
-    private final Path LoadToRight = curve(loading_zone, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
-    private final Path rightToGarden = curve(shoot_right, new Pose(33, 28), garden).linear(shoot_right, garden);
-    private final Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
+    private final Path LoadToRight = curve(loading_zone, new Pose(33, 28), start_right).linear(start_right, garden);
+    private final Path rightToGarden = curve(start_right, new Pose(33, 28), garden).linear(start_right, garden);
+    private final Path gardenToRight = curve(garden, new Pose(33, 28), start_right).linear(start_right, garden);
     private final Path leftToGarden = line(shoot_left, garden);
     private final Path gardenToLeft = line(garden, shoot_left);
 

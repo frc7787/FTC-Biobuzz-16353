@@ -49,7 +49,7 @@ public class MoveForwardAuto extends OpMode {
     /*
 
      */
-    public final Pose shoot_right = p.of(56, 9, 180); //also start
+    public final Pose start_right = p.of(56, 9, 180); //also start
     public final Pose shoot_left = p.of(56,132, 180);
     public final Pose loading_zone = p.of(9, 104, 90);
     public final Pose garden = p.of(14,9, 180);
@@ -64,10 +64,10 @@ public class MoveForwardAuto extends OpMode {
     public final Pose fakeTwo = p.of(0,10, 0);
     private Path fakePath = line(fakeOne,fakeTwo);
 
-    private Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone).linear(shoot_right, loading_zone);
+    private Path rightToLoad = curve(start_right, new Pose(33, 28), loading_zone).linear(start_right, loading_zone);
     private Path gardenToPark = curve(garden, gardentoParkControl, parkBottom).linear(garden, parkBottom);
-    private Path rightToGarden = curve(shoot_right, shootToGardenControl, garden).linear(shoot_right, garden);
-    private Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
+    private Path rightToGarden = curve(start_right, shootToGardenControl, garden).linear(start_right, garden);
+    private Path gardenToRight = curve(garden, new Pose(33, 28), start_right).linear(start_right, garden);
     private Path leftToGarden = line(shoot_left, garden);
     private Path gardenToLeft = line(garden, shoot_left);
 
@@ -121,13 +121,13 @@ public class MoveForwardAuto extends OpMode {
     public void init() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(shoot_right);
+        follower.setPose(start_right);
         follower.update();
 
         // init HARDWARE
-        flywheelMotorOne = hardwareMap.get(DcMotorEx.class, "flywheelMotorOne");
+        flywheelMotorOne = hardwareMap.get(DcMotorEx.class, "shootRight");
         flywheelMotorOne.setDirection(DcMotorSimple.Direction.REVERSE);
-        flywheelMotorTwo = hardwareMap.get(DcMotorEx.class, "flywheelMotorTwo");
+        flywheelMotorTwo = hardwareMap.get(DcMotorEx.class, "ShootLeft");
         flywheelMotorOne.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheelMotorTwo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 

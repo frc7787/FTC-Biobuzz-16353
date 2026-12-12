@@ -41,7 +41,6 @@ public class RightParkV4 extends OpMode {
     public double shootVelocity = 2550;
     public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
     public final Pose start_partner = p.of(32, 9, 0);
-    public final Pose shoot_right = p.of(63, 14, 3*Math.PI/2); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI/2);
     public final Pose loading_zone_right = p.of(10, 91, Math.PI/2); //centeredish is 9,104
     public final Pose loading_zone_left = p.of(9, 123, Math.PI/2);
@@ -51,15 +50,14 @@ public class RightParkV4 extends OpMode {
     public Pose start_position = start_right;
 
 
-    private final Path startToHive = curve(start_partner, new Pose(24, 58), new Pose(66, 13), under_hive).linear(shoot_right.heading(), under_hive.heading());
-    private final Path hiveToShoot = line(under_hive, shoot_right).linear(under_hive, shoot_right);
-    private final Path startToShootBasic = line(start_position, shoot_right).linear(start_position, shoot_right);
-    private final Path rightToLoad = curve(shoot_right, new Pose(33, 28), loading_zone_right).linear(shoot_right.heading(), loading_zone_right.heading());
-    private final Path rightToFarLoad = curve(shoot_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left)
+    private final Path startToHive = curve(start_partner, new Pose(24, 58), new Pose(66, 13), under_hive).linear(start_right.heading(), under_hive.heading());
+    private final Path hiveToShoot = line(under_hive, start_right).linear(under_hive, start_right);
+    private final Path rightToLoad = curve(start_right, new Pose(33, 28), loading_zone_right).linear(start_right.heading(), loading_zone_right.heading());
+    private final Path rightToFarLoad = curve(start_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left)
             .heading(Interpolator.piecewise().until(0.2, Interpolator.linear(0, Math.PI/2))
                     .until(1.0, Interpolator.constant(Math.PI/2)));
-    private final Path rightToGarden = curve(shoot_right, new Pose(33, 9), garden).linear(shoot_right, garden);
-    private final Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
+    private final Path rightToGarden = curve(start_right, new Pose(33, 9), garden).linear(start_right, garden);
+    private final Path gardenToRight = curve(garden, new Pose(33, 28), start_right).linear(start_right, garden);
     private final Path leftToGarden = line(shoot_left, garden);
     private final Path gardenToLeft = line(garden, shoot_left);
 
@@ -79,21 +77,17 @@ public class RightParkV4 extends OpMode {
     }
 
     private Command goShoot() {
-        if (partner) {
-            return sequential(
-                    follow(follower, startToHive),
-                    waitMs(delay),
-                    follow(follower, hiveToShoot));
-        } else {
-            return follow(follower, startToShootBasic);
-        }
+        return sequential(
+                follow(follower, startToHive),
+                waitMs(delay),
+                follow(follower, hiveToShoot),
+                waitMs(250));
     }
 
     private Command autoRoutine() {
         return sequential(
                 waitMs(delay2),
-                goShoot(),
-                waitMs(250),
+                goShoot().unless(() -> !partner),
                 shoot(shooter, flipper, shootVelocity, shootTime),
                 intakeCommand,
                 follow(follower, rightToGarden),
