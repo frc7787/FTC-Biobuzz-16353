@@ -32,8 +32,8 @@ public class leftPark extends OpMode {
         BOTTOM
     }
     public double delay = 20.0;
-    public final Pose start_left = p.of(58, 132, Math.PI);
-    public final Pose shoot_left = p.of(58, 127, Math.PI);
+    public final Pose start_left = p.of(58, 132, Math.PI/2);
+    public final Pose shoot_left = p.of(58, 127, Math.PI/2);
     public final Pose loading_zone_left = p.of(10, 123, Math.PI/2);
     public final Pose loading_zone_right = p.of(10, 91, 3*Math.PI/2); //centeredish is 9,104
     public final Pose garden = p.of(9,9, Math.PI);
