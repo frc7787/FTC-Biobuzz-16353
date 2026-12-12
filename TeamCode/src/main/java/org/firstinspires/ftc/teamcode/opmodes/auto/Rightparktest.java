@@ -86,10 +86,10 @@ public class Rightparktest extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 waitMs(delay2),
-                goShoot(),
+                //goShoot(),
                 waitMs(250),
-                shoot(flywheel, shootVelocity, shootTime),
-                goPark()
+                shoot(flywheel, shootVelocity, shootTime)
+                //goPark()
         ).with(flywheel.periodic());
     }
 
