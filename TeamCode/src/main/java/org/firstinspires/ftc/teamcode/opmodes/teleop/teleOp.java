@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
@@ -10,28 +12,28 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
-
 
 @Disabled
 @TeleOp
 public class teleOp extends OpMode {
     public Flywheel flywheel;
     public DcMotorEx intake;
-    public Drivetrain drivetrain;
 
+    public Follower follower;
     public double CLOSE_RPM = 1200;
 
-    public double FAR_RPM = 2400;
+    public double FAR_RPM = 2500;
 
 
     @Override
     public void init() {
         Scheduler.reset();
-
-        drivetrain = new Drivetrain(this);
         flywheel = new Flywheel(this);
+        intake = hardwareMap.get(DcMotorEx.class, "intakeMotor");
+        follower = Constants.create(hardwareMap);
 
 //        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
@@ -41,26 +43,40 @@ public class teleOp extends OpMode {
         super.start();
 
         schedule(
-                drivetrain.periodic(),
-                flywheel.periodic(),
-                intake()
+                flywheel.periodic()
         );
     }
 
     @Override
     public void loop() {
+        follower.manual(
+                ManualDrive.fieldCentric(
+                        -gamepad1.left_stick_y,
+                        -gamepad1.left_stick_x,
+                        -gamepad1.right_stick_x,
+                        follower.pose().heading()
+                )
+        );
+        follower.update();
+
+        if (gamepad1.options) {
+            follower.localizer.setHeading(0.0);
+        }
+
+        telemetry.addData("checkpoint", "1");
+
         //flywheel logic
-        if (gamepad2.triangleWasPressed()) {
-            flywheel.setTargetVelocity(CLOSE_RPM);
-        } else if (gamepad2.squareWasPressed()) {
-            flywheel.setTargetVelocity(FAR_RPM);
+        if (gamepad2.bWasPressed()) {
+            flywheel.runWithVelocity(CLOSE_RPM);
+        } else if (gamepad2.aWasPressed()) {
+            flywheel.runWithVelocity(FAR_RPM);
         }
         if (gamepad2.dpadUpWasPressed()) {
             flywheel.adjustTarget(100);
         } else if (gamepad2.dpadDownWasPressed()) {
             flywheel.adjustTarget(-100);
         }
-        if (gamepad2.circleWasPressed()) {
+        if (gamepad2.xWasPressed()) {
             flywheel.toggle();
         } else if (gamepad2.dpadLeftWasPressed()) {
             flywheel.home();
@@ -69,6 +85,8 @@ public class teleOp extends OpMode {
             flywheel.reverse();
         }
 
+        telemetry.addData("checkpoint", "2");
+        telemetry.update();
         Scheduler.execute();
     }
     public Command intake() {

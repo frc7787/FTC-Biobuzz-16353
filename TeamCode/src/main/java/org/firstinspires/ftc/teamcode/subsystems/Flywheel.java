@@ -31,13 +31,6 @@ public class Flywheel {
             Controller.proportionalFeedforward(0.0075),
             Controller.proportional(0.1),
             Controller.staticFeedforward(0.0065));
-
-     */
-
-    private final Controller pidf = Controller.sum(
-            Controller.proportionalFeedforward(0.00027),
-            Controller.proportional(0.0033),
-            Controller.staticFeedforward(0.1873));
     private Mode mode = Mode.OFF;
     private double targetVelocity = 1400.0;
     private double targetPosition = 0.0;

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -17,6 +18,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.control.OpModeStorage;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -35,13 +37,13 @@ public class Rightparktest extends OpMode {
     public double delay2 = 0.0;
     public double shootTime = 200.0;
     public double shootVelocity = 2550;
-    public final Pose start_right = p.of(56, 9, 0);
+    public final Pose start_right = p.of(56, 9, Math.PI);
     public final Pose start_partner = p.of(32, 9, 0);
-    public final Pose shoot_right = p.of(56, 14, 0); //also start
+    public final Pose shoot_right = p.of(63, 14, Math.PI); //also start
     public final Pose shoot_left = p.of(9,132, Math.PI);
     public final Pose loading_zone_right = p.of(10, 91, Math.PI/2); //centeredish is 9,104
     public final Pose loading_zone_left = p.of(9, 123, Math.PI/2);
-    public final Pose garden = p.of(9,9, Math.PI);
+    public final Pose garden = p.of(14,9, Math.PI);
     public Pose under_hive = p.of(59, 64, 0);
 
     public Pose start_position = start_right;
@@ -54,10 +56,12 @@ public class Rightparktest extends OpMode {
     private final Path rightToFarLoad = curve(shoot_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left)
             .heading(Interpolator.piecewise().until(0.2, Interpolator.linear(0, Math.PI/2))
                     .until(1.0, Interpolator.constant(Math.PI/2)));
-    private final Path rightToGarden = curve(shoot_right, new Pose(33, 28), garden).linear(shoot_right, garden);
+    private final Path rightToGarden = curve(shoot_right, new Pose(33, 9), garden).linear(shoot_right, garden);
     private final Path gardenToRight = curve(garden, new Pose(33, 28), shoot_right).linear(shoot_right, garden);
     private final Path leftToGarden = line(shoot_left, garden);
     private final Path gardenToLeft = line(garden, shoot_left);
+
+    DcMotorEx intake;
 
 
 //    private Command localShootThree() {
@@ -86,15 +90,26 @@ public class Rightparktest extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 waitMs(delay2),
-                //goShoot(),
-                waitMs(250),
-                shoot(flywheel, shootVelocity, shootTime)
-                //goPark()
+                goShoot(),
+                waitMs(1000),
+                shoot(flywheel, shootVelocity, shootTime),
+//                intakeCommand,
+//                follow(follower, rightToGarden),
+//                waitMs(2000),
+//                stopIntake,
+//                follow(follower, gardenToRight),
+//                waitMs(1000),
+//                shoot(flywheel, shootVelocity, shootTime),
+                goPark()
         ).with(flywheel.periodic());
     }
 
+    public Command intakeCommand = instant(() -> {intake.setPower(0.75);});
+    public Command stopIntake = instant(() -> {intake.setPower(0.0);});
+
     @Override
     public void init() {
+        intake = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
 

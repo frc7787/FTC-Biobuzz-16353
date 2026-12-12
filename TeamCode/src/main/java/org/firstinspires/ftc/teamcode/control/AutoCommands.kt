@@ -16,9 +16,9 @@ class AutoCommands(partner: Boolean, bottom: Boolean, flywheel: Flywheel, veloci
 }
 val timer = ElapsedTime()
 fun shoot(flywheel: Flywheel, velocity: Double, time: Double=200.0): Command =
-    sequential(deadline(waitMs(time), flywheel.runWithVelocity(velocity)), flywheel.up()) //changed so flywheel goes up instead of stops. we will see
+    sequential(deadline(waitMs(time), flywheel.runWithVelocity(velocity)), flywheel.off) //changed so flywheel goes up instead of stops. we will see
 
-fun otherShootThree(flywheel: Flywheel, velocity: Double): Command =
+fun shootThree(flywheel: Flywheel, velocity: Double): Command =
     flywheel.shootThree(velocity).with(flywheel.periodic())
 
 
