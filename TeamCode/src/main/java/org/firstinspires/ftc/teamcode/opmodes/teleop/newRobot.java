@@ -39,7 +39,7 @@ public class newRobot extends OpMode {
     intakeMotorEH3, FLIPPERCH3;
     private Follower follower;
     // Creates positions using degrees for heading
-    private final PoseFactory p = PoseFactory.degrees();
+    private final PoseFactory p = PoseFactory.radians();
 
     // Starting position for red
     private final Pose startPose = p.of(8.5, 144, 0);
@@ -47,8 +47,8 @@ public class newRobot extends OpMode {
     //destinations for red hives
     //33, 133
     //50,67
-    private final Pose hivePosition1 = p.of(23, 20, 216.04);
-    private final Pose hivePosition2 = p.of(40, 136.7, 129);
+    private final Pose hivePosition1 = p.of(23, 20, 6*Math.PI/5);
+    private final Pose hivePosition2 = p.of(40, 136.7, 43*Math.PI/60);
 
 
     @Override
@@ -94,8 +94,6 @@ public class newRobot extends OpMode {
         if (gamepad1.optionsWasPressed()) {
             follower.localizer.setHeading(0.0);
         }
-
-        telemetry.addData("heading checkpoint", follower.pose().heading());
 
 // Calibrate starting position b
         if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE) {
@@ -183,7 +181,6 @@ follower.update();
         }
 
         telemetry.addData("Pose", follower.pose());
-        telemetry.addData("Heading", follower.pose().heading());
         telemetry.addData("Heading", follower.pose().heading());
         telemetry.addData("Following Path", follower.following());
         telemetry.addData("Calibrated", !CALIBRATIONAVAILABLE);

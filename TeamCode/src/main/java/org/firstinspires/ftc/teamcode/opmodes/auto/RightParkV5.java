@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.api.Paths.path;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -39,32 +40,37 @@ public class RightParkV5 extends OpMode {
     public double delay2 = 0.0;
     public double shootTime = 250.0;
     public double shootVelocity = 2550;
-    public final Pose start_right = p.of(56, 9, 3*Math.PI/2);
-    public final Pose start_partner = p.of(32, 9, 0);
-    public final Pose shoot_left = p.of(9,132, Math.PI/2);
+    public final Pose start_right = p.of(60, 9, 3*Math.PI/2);
+    public final Pose shoot_left = p.of(60,135, Math.PI/2);
     public final Pose loading_zone_right = p.of(11, 91, Math.PI/2); //centeredish is 9,104
     public final Pose loading_zone_left = p.of(11, 123, Math.PI/2);
-    public final Pose garden = p.of(14,9, Math.PI);
-    public Pose outsideHiveCtrlPt = new Pose(22, 117);
-    public Pose insideHiveCtrlPt = new Pose(22, 117);
-    public Pose gardenToLeftCtrlPt = start_right;
+    public final Pose garden = p.of(10,9, Math.PI);
+    public final Pose preGarden = p.of(27.2, 9, Math.PI);
+    public Pose outsideHiveCtrlPt1 = new Pose(18, 106.4);
+    public Pose outsideHiveCtrlPt2 = new Pose(60, 104.6);
+    public Pose insideHiveCtrlPt1 = new Pose(76.3, 9);
+    public Pose insideHiveCtrlPt2 = new Pose(56, 14);
 
 
-    private final Path leftToRightLoad = curve(start_right, new Pose(33, 28), loading_zone_right).linear(start_right.heading(), loading_zone_right.heading());
-    private final Path leftToLeftLoad = curve(start_right, new Pose(58, 115), new Pose(66, 121), loading_zone_left)
-            .heading(Interpolator.piecewise().until(0.2, Interpolator.linear(0, Math.PI/2))
-                    .until(1.0, Interpolator.constant(Math.PI/2)));
-    private final Path rightToGarden = curve(start_right, new Pose(33, 9), garden).linear(start_right, garden);
-    private final Path gardenToRight = curve(garden, new Pose(33, 28), start_right).linear(start_right, garden);
-    private final Path leftToGarden = line(shoot_left, garden).linear(shoot_left, garden);
-    private final Path gardenToLeft = curve(garden, new Pose(22, 117), shoot_left).linear(shoot_left, garden);
+    private final Path leftToLeftLoad = curve(shoot_left, new Pose(61, 117), loading_zone_left).linear(shoot_left, loading_zone_left);
+    private final Path leftToRightLoad = curve(shoot_left, new Pose(49.9, 91), loading_zone_right).reverseTangent();    private final Path rightToGarden = path(
+            curve(start_right, new Pose(44.9, 18.3), preGarden).linear(start_right, preGarden),
+            line(preGarden, garden).constant(garden));
+    private final Path gardenToRight = curve(garden, new Pose(33, 23), start_right).linear(start_right, garden);
+    //private final Path leftToGarden = line(shoot_left, garden).linear(shoot_left, garden);
+    private final Path gardenToLeftInside = curve(garden, insideHiveCtrlPt1, insideHiveCtrlPt2, shoot_left)
+            .heading(Interpolator.piecewise()
+                    .until(0.24, Interpolator.constant(garden))
+                    .until(1.0, Interpolator.tangent));
+    private final Path gardenToLeftOutside = curve(garden, outsideHiveCtrlPt1, outsideHiveCtrlPt2, shoot_left)
+            .heading(Interpolator.piecewise().until(0.34, Interpolator.constant(garden))
+                    .until(0.74, Interpolator.linear(garden, shoot_left))
+                    .until(1.0, Interpolator.constant(shoot_left)));
+    public Path gardenToLeftPath = gardenToLeftInside;
+
 
     DcMotorEx intake;
 
-
-//    private Command localShootThree() {
-//        return
-//    }
 
     private Command goPark() {
         if (bottom) {
@@ -83,7 +89,7 @@ public class RightParkV5 extends OpMode {
                 follow(follower, rightToGarden),
                 waitMs(500),
                 stopIntake,
-                follow(follower, gardenToLeft),
+                follow(follower, gardenToLeftInside),
                 waitMs(500),
                 shoot(shooter, flipper, shootVelocity, shootTime),
                 goPark()
@@ -115,9 +121,9 @@ public class RightParkV5 extends OpMode {
         if (gamepad1.dpadRightWasPressed()) {
             outsideHive = !outsideHive;
             if (outsideHive) {
-                gardenToLeftCtrlPt = outsideHiveCtrlPt;
+                gardenToLeftPath = gardenToLeftOutside;
             } else {
-                gardenToLeftCtrlPt = insideHiveCtrlPt;
+                gardenToLeftPath = gardenToLeftInside;
             }
         }
         telemetry.addData("(dpadR) goes under hive to get to shooting position", !outsideHive);
