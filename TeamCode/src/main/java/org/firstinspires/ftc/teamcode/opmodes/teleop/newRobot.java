@@ -42,13 +42,13 @@ public class newRobot extends OpMode {
     private final PoseFactory p = PoseFactory.radians();
 
     // Starting position for red
-    private final Pose startPose = p.of(8.5, 144, 0);
+    private final Pose startPose = p.of(8.75, 134.25, 0);
 
     //destinations for red hives
     //33, 133
     //50,67
-    private final Pose hivePosition1 = p.of(23, 20, 6*Math.PI/5);
-    private final Pose hivePosition2 = p.of(40, 136.7, 43*Math.PI/60);
+    private final Pose hivePosition1 = p.of(41.367, 121.663, 0.7628 * Math.PI);
+    private final Pose hivePosition2 = p.of(35.352, 37.475, 3.8136);
 
 
     @Override
@@ -94,6 +94,8 @@ public class newRobot extends OpMode {
         if (gamepad1.optionsWasPressed()) {
             follower.localizer.setHeading(0.0);
         }
+
+        telemetry.addData("heading checkpoint", follower.pose().heading());
 
 // Calibrate starting position b
         if (gamepad1.shareWasPressed() && CALIBRATIONAVAILABLE) {
@@ -182,10 +184,13 @@ follower.update();
 
         telemetry.addData("Pose", follower.pose());
         telemetry.addData("Heading", follower.pose().heading());
+        telemetry.addData("Heading", follower.pose().heading());
         telemetry.addData("Following Path", follower.following());
         telemetry.addData("Calibrated", !CALIBRATIONAVAILABLE);
         telemetry.addData("flipper encoder", FLIPPERCH3.getCurrentPosition());
         telemetry.addData("manual control",manualControl);
+        telemetry.addData("real velocity",SHOOTERleftMotorCH2.getVelocity());
+        telemetry.addData("real velocity 2nd ",SHOOTERrightMotorEH2.getVelocity());
         telemetry.update();
     }
 }
